@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проєктувальник енергонезалежності квартири/будинку та СЕС</title>
+  <style>
+    :root {
+      --bg: #0e1318;
+      --surface: #151c23;
+      --surface-2: #1c252f;
+      --line: #283442;
+      --text: #eef3f8;
+      --muted: #93a5b8;
+      --amber: #e67e22;
+      --teal: #1abc9c;
+      --red: #e74c3c;
+      --mono: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Consolas, monospace;
+      --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; padding: 24px 16px 56px; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+    h1 { font-size: 22px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .controls-top { display: flex; gap: 8px; align-items: center; }
+    .pill-group { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+    .pill-btn { background: var(--surface); color: var(--muted); border: none; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .pill-btn.active { background: var(--amber); color: #111; }
+    select, input[type="number"], input[type="text"] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; font-family: var(--mono); font-size: 13px; width: 100%; }
+    input[type="text"] { font-family: var(--sans); }
+    select:focus, input:focus { outline: none; border-color: var(--teal); }
+    .layout { display: grid; grid-template-columns: 1.18fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; margin-bottom: 18px; }
+    .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--amber); margin-bottom: 12px; }
+    .help-hint { font-size: 11px; color: #8da2b8; line-height: 1.4; margin-top: 3px; }
+    .fld-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--text); font-weight: 600; }
+    .info-btn { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #3c5064; background: #101922; color: var(--teal); font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; line-height: 1; }
+    .info-pop { display: none; background: #0b1620; border-left: 2px solid var(--teal); padding: 7px 9px; border-radius: 3px; font-size: 11.5px; color: #cde2f0; margin-top: 4px; line-height: 1.45; }
+    .info-pop.open { display: block; }
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 9px; }
+    .app-card { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 9px 10px; cursor: pointer; transition: border-color 0.15s; position: relative; }
+    .app-card.on { border-color: var(--teal); background: #102027; }
+    .app-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; font-size: 12.5px; font-weight: 600; }
+    .app-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .surge-tag { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: rgba(230,126,34,0.2); color: var(--amber); font-family: var(--mono); flex-shrink: 0; }
+    .rm-btn { background: transparent; border: none; color: #e74c3c; font-weight: 700; cursor: pointer; font-size: 13px; padding: 0 3px; }
+    details.opt-box { margin-top: 14px; border: 1px solid var(--line); border-radius: 5px; background: #111820; padding: 10px 12px; }
+    details.opt-box summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--teal); user-select: none; }
+    .custom-adder { display: grid; grid-template-columns: 1.6fr 0.8fr 0.8fr auto; gap: 8px; margin-top: 12px; align-items: end; }
+    @media (max-width: 620px) { .custom-adder { grid-template-columns: 1fr 1fr; } }
+    .btn-add { background: var(--teal); color: #091318; border: none; border-radius: 4px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .params { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    @media (max-width: 560px) { .params { grid-template-columns: 1fr; } }
+    .fld { display: flex; flex-direction: column; gap: 4px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 12px; }
+    .kpi .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi .v { font-family: var(--mono); font-size: 19px; font-weight: 700; color: var(--teal); margin-top: 3px; }
+    .kpi .h { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .warn-box { background: rgba(231,76,60,0.12); border: 1px solid var(--red); border-radius: 5px; padding: 10px 12px; font-size: 12px; color: #ffd7d2; margin-bottom: 12px; display: none; }
+    .svg-box { background: #091017; border: 1px solid var(--line); border-radius: 5px; padding: 10px; overflow-x: auto; }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+    .tier-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tier-btn { flex: 1; padding: 8px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 700; border-radius: 4px; cursor: pointer; }
+    .tier-btn.active { border-color: var(--teal); color: var(--text); background: #102027; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+    .total-row td { font-weight: 700; color: var(--teal); border-top: 1px solid var(--line); font-size: 14px; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    button.act { flex: 1; padding: 10px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
+    button.act.primary { background: var(--amber); border-color: var(--amber); color: #111; }
+    .chk-inline { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .chk-inline input { width: auto; }
+    @media print { .controls-top, .actions, .info-btn { display: none; } body { background: #fff; color: #111; } .panel, .kpi, .svg-box { background: #fff; border-color: #bbb; color: #111; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">Проєктувальник енергонезалежності квартири / будинку та СЕС</h1>
+      <p class="sub" data-i18n="sub">Натисни ⓘ біля будь-якого поля, щоб простими словами зрозуміти, на що впливає параметр. Підбір інвертора, АКБ, схеми та комплектуючих.</p>
+    </div>
+    <div class="controls-top">
+      <div class="pill-group">
+        <button id="langUa" class="pill-btn active">UA</button>
+        <button id="langEn" class="pill-btn">EN</button>
+      </div>
+      <select id="currency" style="width:auto;">
+        <option value="UAH" selected>UAH (₴)</option>
+        <option value="USD">USD ($)</option>
+        <option value="EUR">EUR (€)</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <h2 data-i18n="objType">1. Тип об'єкта та умови відключень</h2>
+        <div class="pill-group" style="width:100%;">
+          <button id="modeApt" class="pill-btn active" style="flex:1;" data-i18n="apt">Квартира (1-фаза)</button>
+          <button id="modeHouse1" class="pill-btn" style="flex:1;" data-i18n="house1">Будинок 1-фаза + СЕС</button>
+          <button id="modeHouse3" class="pill-btn" style="flex:1;" data-i18n="house3">Будинок 3-фази + СЕС</button>
+        </div>
+        <p class="help-hint" data-i18n="modeHint">У квартирі зазвичай 1 фаза (230В) без сонячних панелей — АКБ заряджається від мережі. У будинку можна додати сонячні панелі та 3-фазний інвертор.</p>
+
+        <div class="params">
+          <div class="fld">
+            <div class="fld-head"><span data-i18n="blackoutHrs">Тривалість блекауту (год)</span><button type="button" class="info-btn" data-tip="tipBlackout">i</button></div>
+            <input id="blackoutHrs" type="number" min="1" max="48" step="1" value="8">
+            <div id="tipBlackout" class="info-pop" data-i18n="tipBlackout">Скільки годин поспіль немає світла. Прямо визначає потрібну ємність акумулятора: чим довше блекаут, тим більша батарея (кВт·год) потрібна.</div>
+          </div>
+
+          <div class="fld">
+            <div class="fld-head"><span data-i18n="chargeWin">Вікно зі світлом для зарядки (год)</span><button type="button" class="info-btn" data-tip="tipCharge">i</button></div>
+            <input id="chargeWin" type="number" min="1" max="24" step="0.5" value="4">
+            <div id="tipCharge" class="info-pop" data-i18n="tipCharge">Скільки годин світло Є між відключеннями. Чим коротше вікно, тим потужніший зарядний пристрій (ампери) потрібен в інверторі, щоб встигнути зарядити АКБ до 100%.</div>
+          </div>
+
+          <div class="fld">
+            <div class="fld-head"><span data-i18n="battChem">Тип акумуляторів</span><button type="button" class="info-btn" data-tip="tipChem">i</button></div>
+            <select id="battChem">
+              <option value="lfp48" selected>LiFePO4 48V (DoD 85%, 6000 циклів)</option>
+              <option value="lfp24">LiFePO4 24V (DoD 85%, для ≤3.5 кВт)</option>
+              <option value="agm24">AGM / GEL 24V (DoD 50%, бюджетний)</option>
+            </select>
+            <div id="tipChem" class="info-pop" data-i18n="tipChem">LiFePO4 віддає 85% заряду, заряджається за 2–3 год і служить 10+ років. AGM/GEL дешевший на старті, але віддає лише 50% ємності й заряджається 8–10 год (часто не встигає між блекаутами).</div>
+          </div>
+
+          <div class="fld">
+            <div class="fld-head"><span data-i18n="pvKw">Потужність СЕС (кВт панелей)</span><button type="button" class="info-btn" data-tip="tipPv">i</button></div>
+            <input id="pvKw" type="number" min="0" max="30" step="0.5" value="0">
+            <div id="tipPv" class="info-pop" data-i18n="tipPv">Сумарна потужність сонячних панелей на даху. Влітку дає 4–5 кВт·год на кожен 1 кВт панелей за день, заряджає АКБ навіть при повному блекауті. Для квартири залишайте 0.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="appliances">2. Основні прилади квартири / будинку (клік — увімкнути)</h2>
+        <p class="help-hint" style="margin-bottom:10px;" data-i18n="appHint">Позначка ×3 означає пусковий стрибок потужності двигуна/компресора при старті — калькулятор враховує його автоматично, щоб інвертор не йшов у захист.</p>
+        <div id="appGrid" class="app-grid"></div>
+
+        <details class="opt-box" id="optDetails">
+          <summary data-i18n="optSummary">+ Опціональне обладнання (камери, охорона, сервер, 3D-принтер, свій прилад)</summary>
+          <p class="help-hint" style="margin:8px 0 10px;" data-i18n="optHint">Оберіть додаткове обладнання, якого немає у звичайній квартирі, або додайте будь-який свій прилад нижче.</p>
+          <div id="optGrid" class="app-grid"></div>
+
+          <div class="custom-adder">
+            <div class="fld">
+              <span class="help-hint" data-i18n="cNameLbl">Назва приладу</span>
+              <input id="newAppName" type="text" placeholder="Напр. Камери + NVR / Циркуляція">
+            </div>
+            <div class="fld">
+              <span class="help-hint" data-i18n="cWLbl">Потужність (Вт)</span>
+              <input id="newAppW" type="number" min="5" max="10000" step="5" value="80">
+            </div>
+            <div class="fld">
+              <span class="help-hint" data-i18n="cDutyLbl">Робота (% часу)</span>
+              <input id="newAppDuty" type="number" min="5" max="100" step="5" value="100">
+            </div>
+            <button id="addAppBtn" type="button" class="btn-add" data-i18n="addBtn">+ Додати</button>
+          </div>
+          <label class="chk-inline">
+            <input id="newAppMotor" type="checkbox">
+            <span data-i18n="motorChk">Є електродвигун / насос / компресор (пусковий струм ×3)</span>
+          </label>
+        </details>
+
+        <div class="params" style="margin-top:14px;">
+          <div class="fld">
+            <div class="fld-head"><span data-i18n="simult">Коефіцієнт одночасності (0.5–1.0)</span><button type="button" class="info-btn" data-tip="tipSim">i</button></div>
+            <input id="simult" type="number" min="0.4" max="1" step="0.05" value="0.75">
+            <div id="tipSim" class="info-pop" data-i18n="tipSim">Яка частка обраних приладів працює в одну й ту саму секунду. 0.75 — реалістична норма для житла (не все ввімкнено одночасно). Поставте 1.0, якщо хочете максимальний запас потужності.</div>
+          </div>
+          <div class="fld">
+            <div class="fld-head"><span data-i18n="reservePct">Запас ємності / старіння (%)</span><button type="button" class="info-btn" data-tip="tipRes">i</button></div>
+            <input id="reservePct" type="number" min="0" max="40" step="5" value="10">
+            <div id="tipRes" class="info-pop" data-i18n="tipRes">Додатковий запас АКБ на холод, старіння батареї та непередбачені навантаження. Рекомендовано 10–15%.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel">
+        <h2 data-i18n="sizing">3. Інженерний розрахунок системи</h2>
+        <div id="warnBox" class="warn-box"></div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="fld-head"><span class="k" data-i18n="kInv">Інвертор (номінал / пік)</span><button type="button" class="info-btn" data-tip="tipKInv">i</button></div>
+            <div id="kInvVal" class="v">--</div>
+            <div id="kInvHint" class="h">--</div>
+            <div id="tipKInv" class="info-pop" data-i18n="tipKInv">Мінімальна потужність інвертора з запасом 25% + витримка пускових струмів холодильника/насоса.</div>
+          </div>
+          <div class="kpi">
+            <div class="fld-head"><span class="k" data-i18n="kBatt">Банк АКБ (брутто)</span><button type="button" class="info-btn" data-tip="tipKBatt">i</button></div>
+            <div id="kBattVal" class="v">--</div>
+            <div id="kBattHint" class="h">--</div>
+            <div id="tipKBatt" class="info-pop" data-i18n="tipKBatt">Паспортна ємність батареї з урахуванням глибини розряду (DoD) та ККД інвертора ~90%.</div>
+          </div>
+          <div class="kpi">
+            <div class="fld-head"><span class="k" data-i18n="kChg">Струм зарядки</span><button type="button" class="info-btn" data-tip="tipKChg">i</button></div>
+            <div id="kChgVal" class="v">--</div>
+            <div id="kChgHint" class="h">--</div>
+            <div id="tipKChg" class="info-pop" data-i18n="tipKChg">Який струм (А) має видавати зарядка інвертора, щоб встигнути повністю зарядити батарею за вікно зі світлом.</div>
+          </div>
+          <div class="kpi">
+            <div class="fld-head"><span class="k" data-i18n="kCable">Кабель АКБ / Автомат DC</span><button type="button" class="info-btn" data-tip="tipKCab">i</button></div>
+            <div id="kCabVal" class="v">--</div>
+            <div id="kCabHint" class="h">--</div>
+            <div id="tipKCab" class="info-pop" data-i18n="tipKCab">Мінімальний переріз мідного кабелю між батареєю та інвертором + захисний автомат постійного струму (DC) проти пожежі.</div>
+          </div>
+        </div>
+
+        <h2 data-i18n="scheme" style="margin-top:6px;">4. Однолінійна схема підключення</h2>
+        <div id="svgScheme" class="svg-box"></div>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="bomTitle">5. Підбір комплектуючих (BOM)</h2>
+        <div class="tier-tabs">
+          <button id="tierEco" class="tier-btn" data-i18n="tEco">Економ</button>
+          <button id="tierOpt" class="tier-btn active" data-i18n="tOpt">Оптимум</button>
+          <button id="tierPro" class="tier-btn" data-i18n="tPro">Профі</button>
+        </div>
+        <table>
+          <thead><tr><th data-i18n="thComp">Вузол / Пристрій</th><th data-i18n="thSpec">Підібрана модель / номінал</th><th class="num" data-i18n="thCost">Орієнтир</th></tr></thead>
+          <tbody id="bomBody"></tbody>
+        </table>
+        <div class="actions">
+          <button id="csvBtn" class="act" data-i18n="exportCsv">Експорт BOM (CSV)</button>
+          <button id="printBtn" class="act primary" data-i18n="printPdf">Друк / Зберегти PDF</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const FX = { USD: 1, EUR: 0.93, UAH: 41.5 };
+const SYM = { USD: "$", EUR: "€", UAH: "₴" };
+
+const MAIN_APPLIANCES = [
+  { id: "lights_std", uk: "Звичайне освітлення (лампи/люстри)", en: "Standard Home Lighting (LED/bulbs)", w: 120, duty: 0.65, surge: 1.0, on: true },
+  { id: "phones", uk: "Зарядка телефонів / павербанків", en: "Phone & Powerbank Chargers", w: 45, duty: 0.6, surge: 1.0, on: true },
+  { id: "laptops", uk: "Зарядка ноутбуків (1–2 шт.)", en: "Laptop Chargers (1-2 units)", w: 110, duty: 0.75, surge: 1.0, on: true },
+  { id: "desktop_pc", uk: "Стаціонарний ПК + монітор", en: "Desktop PC + Monitor", w: 280, duty: 0.7, surge: 1.2, on: false },
+  { id: "router", uk: "Роутер + GPON / Starlink", en: "Wi-Fi Router + Fiber / Starlink", w: 45, duty: 1.0, surge: 1.0, on: true },
+  { id: "fridge", uk: "Холодильник", en: "Refrigerator", w: 150, duty: 0.45, surge: 3.5, on: true },
+  { id: "boiler_gas", uk: "Газовий котел + насос", en: "Gas Boiler + Circ. Pump", w: 160, duty: 0.75, surge: 2.0, on: true },
+  { id: "tv", uk: "Телевізор / Smart TV", en: "Smart TV", w: 95, duty: 0.5, surge: 1.0, on: false },
+  { id: "well_pump", uk: "Свердловинний насос", en: "Well Water Pump", w: 950, duty: 0.12, surge: 3.2, on: false },
+  { id: "washer", uk: "Пральна машина", en: "Washing Machine", w: 1800, duty: 0.15, surge: 1.5, on: false },
+  { id: "water_heat", uk: "Електробойлер", en: "Electric Water Heater", w: 1500, duty: 0.25, surge: 1.0, on: false },
+  { id: "ac", uk: "Кондиціонер / Тепловий насос", en: "Inverter AC / Heat Pump", w: 1100, duty: 0.45, surge: 1.4, on: false },
+  { id: "kettle", uk: "Мікрохвильовка / Чайник", en: "Microwave / Kettle", w: 1600, duty: 0.08, surge: 1.1, on: false }
+];
+
+const OPTIONAL_APPLIANCES = [
+  { id: "cctv", uk: "Відеоспостереження (NVR + 4 камери)", en: "CCTV Security (NVR + 4 Cameras)", w: 55, duty: 1.0, surge: 1.0, on: false, custom: false },
+  { id: "alarm", uk: "Сигналізація / Хаб розумного дому", en: "Security Alarm / Smart Home Hub", w: 18, duty: 1.0, surge: 1.0, on: false, custom: false },
+  { id: "server", uk: "Домашній сервер / NAS", en: "Home Server / NAS", w: 95, duty: 1.0, surge: 1.1, on: false, custom: false },
+  { id: "printer3d", uk: "3D-принтер", en: "3D Printer", w: 180, duty: 0.8, surge: 1.1, on: false, custom: false },
+  { id: "aquarium", uk: "Акваріум (фільтр + обігрівач)", en: "Aquarium (Filter + Heater)", w: 120, duty: 0.7, surge: 1.1, on: false, custom: false },
+  { id: "gate", uk: "Автоматичні ворота / домофон", en: "Electric Gate / Intercom", w: 350, duty: 0.05, surge: 2.2, on: false, custom: false },
+  { id: "medical", uk: "Медприлад (CPAP / концентратор)", en: "Medical Device (CPAP / O2)", w: 120, duty: 0.9, surge: 1.2, on: false, custom: false }
+];
+
+const I18N = {
+  uk: {
+    title: "Проєктувальник енергонезалежності квартири / будинку та СЕС",
+    sub: "Натисни ⓘ біля будь-якого поля, щоб простими словами зрозуміти, на що впливає параметр. Підбір інвертора, АКБ, схеми та комплектуючих.",
+    objType: "1. Тип об'єкта та умови відключень", apt: "Квартира (1-фаза)", house1: "Будинок 1-фаза + СЕС", house3: "Будинок 3-фази + СЕС",
+    modeHint: "У квартирі зазвичай 1 фаза (230В) без сонячних панелей — АКБ заряджається від мережі. У будинку можна додати сонячні панелі та 3-фазний інвертор.",
+    blackoutHrs: "Тривалість блекауту (год)", chargeWin: "Вікно зі світлом для зарядки (год)", battChem: "Тип акумуляторів", pvKw: "Потужність СЕС (кВт панелей)",
+    tipBlackout: "Скільки годин поспіль немає світла. Прямо визначає потрібну ємність акумулятора: чим довше блекаут, тим більша батарея (кВт·год) потрібна.",
+    tipCharge: "Скільки годин світло Є між відключеннями. Чим коротше вікно, тим потужніший зарядний пристрій (ампери) потрібен в інверторі, щоб встигнути зарядити АКБ до 100%.",
+    tipChem: "LiFePO4 віддає 85% заряду, заряджається за 2–3 год і служить 10+ років. AGM/GEL дешевший на старті, але віддає лише 50% ємності й заряджається 8–10 год.",
+    tipPv: "Сумарна потужність сонячних панелей на даху. Влітку дає 4–5 кВт·год на кожен 1 кВт панелей за день, заряджає АКБ навіть при повному блекауті. Для квартири залишайте 0.",
+    appliances: "2. Основні прилади квартири / будинку (клік — увімкнути)",
+    appHint: "Позначка ×3 означає пусковий стрибок потужності двигуна/компресора при старті — калькулятор враховує його автоматично, щоб інвертор не йшов у захист.",
+    optSummary: "+ Опціональне обладнання (камери, охорона, сервер, 3D-принтер, свій прилад)",
+    optHint: "Оберіть додаткове обладнання, якого немає у звичайній квартирі, або додайте будь-який свій прилад нижче.",
+    cNameLbl: "Назва приладу", cWLbl: "Потужність (Вт)", cDutyLbl: "Робота (% часу)", addBtn: "+ Додати",
+    motorChk: "Є електродвигун / насос / компресор (пусковий струм ×3)",
+    simult: "Коефіцієнт одночасності (0.5–1.0)", reservePct: "Запас ємності / старіння (%)",
+    tipSim: "Яка частка обраних приладів працює в одну й ту саму секунду. 0.75 — реалістична норма для житла. Поставте 1.0 для максимального запасу потужності.",
+    tipRes: "Додатковий запас АКБ на холод, старіння батареї та непередбачені навантаження. Рекомендовано 10–15%.",
+    sizing: "3. Інженерний розрахунок системи", kInv: "Інвертор (номінал / пік)", kBatt: "Банк АКБ (брутто)", kChg: "Струм зарядки", kCable: "Кабель АКБ / Автомат DC",
+    tipKInv: "Мінімальна потужність інвертора з запасом 25% + витримка пускових струмів холодильника/насоса.",
+    tipKBatt: "Паспортна ємність батареї з урахуванням глибини розряду (DoD) та ККД інвертора ~90%.",
+    tipKChg: "Який струм (А) має видавати зарядка інвертора, щоб встигнути зарядити батарею за вікно зі світлом.",
+    tipKCab: "Мінімальний переріз мідного кабелю між батареєю та інвертором + захисний автомат постійного струму (DC) проти пожежі.",
+    scheme: "4. Однолінійна схема підключення", bomTitle: "5. Підбір комплектуючих (BOM)", tEco: "Економ", tOpt: "Оптимум", tPro: "Профі",
+    thComp: "Вузол / Пристрій", thSpec: "Підібрана модель / номінал", thCost: "Орієнтир", exportCsv: "Експорт BOM (CSV)", printPdf: "Друк / Зберегти PDF"
+  },
+  en: {
+    title: "Home / Apartment Energy Independence & Solar Backup Designer",
+    sub: "Click ⓘ next to any field for a plain-English explanation of what it means and how it affects your system. Includes inverter, battery, wiring diagram, and parts BOM.",
+    objType: "1. Property Type & Outage Conditions", apt: "Apartment (1-Phase)", house1: "House 1-Phase + Solar", house3: "House 3-Phase + Solar",
+    modeHint: "Apartments typically run 1-phase 230V without solar panels (grid-charged battery). Houses can add rooftop solar panels and 3-phase hybrid inverters.",
+    blackoutHrs: "Outage Duration (hours)", chargeWin: "Grid Recharge Window (hours)", battChem: "Battery Type", pvKw: "Solar PV Array (kW)",
+    tipBlackout: "How many consecutive hours the grid stays off. Directly drives battery size: longer outages require proportionally more battery kWh.",
+    tipCharge: "How many hours grid power stays ON between outages. Shorter recharge windows require a higher charger current (Amps) in the inverter to reach 100%.",
+    tipChem: "LiFePO4 uses 85% of capacity, charges fast (2-3h), and lasts 10+ years. AGM/GEL costs less upfront but only gives 50% usable capacity and charges slowly (8-10h).",
+    tipPv: "Total rooftop solar panel capacity. Generates ~4-5 kWh per 1 kW on sunny summer days to run loads and recharge batteries off-grid. Leave at 0 for apartments.",
+    appliances: "2. Core Home / Apartment Appliances (click to toggle)",
+    appHint: "The ×3 tag marks motor/compressor startup surges (fridge, pumps). The calculator automatically includes surge headroom so your inverter will not trip.",
+    optSummary: "+ Optional / Special Equipment (CCTV, alarm, server, 3D printer, add custom)",
+    optHint: "Enable specialty equipment not found in every home, or add your own custom appliance below.",
+    cNameLbl: "Device Name", cWLbl: "Power (Watts)", cDutyLbl: "Active Time (%)", addBtn: "+ Add",
+    motorChk: "Has motor / pump / compressor (×3 startup surge)",
+    simult: "Simultaneity Factor (0.5-1.0)", reservePct: "Safety & Aging Buffer (%)",
+    tipSim: "Fraction of selected appliances running at the exact same second. 0.75 is realistic for a home; set 1.0 if everything runs together.",
+    tipRes: "Extra battery buffer for cold temperatures, cell aging, and unexpected loads. 10-15% is recommended.",
+    sizing: "3. Engineering Sizing Summary", kInv: "Inverter (Continuous / Surge)", kBatt: "Battery Bank (Gross)", kChg: "Required Charge Current", kCable: "Battery Cable / DC Breaker",
+    tipKInv: "Recommended inverter rating with 25% continuous headroom plus motor/compressor startup surge capacity.",
+    tipKBatt: "Nameplate battery capacity accounting for safe Depth-of-Discharge (DoD) and ~90% inverter efficiency.",
+    tipKChg: "DC charging Amps needed from the inverter to fully recharge your battery during the grid-on window.",
+    tipKCab: "Minimum copper cable gauge between battery and inverter plus DC breaker rating to prevent overheating.",
+    scheme: "4. Single-Line Wiring Diagram", bomTitle: "5. Recommended Bill of Materials (BOM)", tEco: "Budget", tOpt: "Balanced", tPro: "Pro",
+    thComp: "Component", thSpec: "Recommended Spec / Class", thCost: "Est. Price", exportCsv: "Export BOM (CSV)", printPdf: "Print / Save PDF"
+  }
+};
+
+let lang = "uk";
+let mode = "apt";
+let tier = "opt";
+let lastBom = [];
+const $ = (id) => document.getElementById(id);
+
+function fmtMoney(usd) {
+  const cur = $("currency").value;
+  return (SYM[cur] || "$") + Math.round(usd * FX[cur]).toLocaleString("en-US");
+}
+
+function renderList(list, containerId, allowDelete) {
+  const box = $(containerId);
+  box.innerHTML = "";
+  list.forEach((a, idx) => {
+    const div = document.createElement("div");
+    div.className = "app-card" + (a.on ? " on" : "");
+    const label = a.custom ? a.uk : (lang === "uk" ? a.uk : a.en);
+    div.innerHTML = `
+      <div class="app-head">
+        <span>${label}</span>
+        <span style="display:flex;gap:3px;align-items:center;">
+          ${a.surge > 1.5 ? `<span class="surge-tag">×${a.surge}</span>` : ""}
+          ${allowDelete && a.custom ? `<button type="button" class="rm-btn" title="Remove">×</button>` : ""}
+        </span>
+      </div>
+      <div class="app-meta">${a.w}W · ${Math.round(a.duty * 100)}% ${lang === "uk" ? "часу" : "time"}</div>
+    `;
+    div.onclick = (ev) => {
+      if (ev.target.classList.contains("rm-btn")) {
+        list.splice(idx, 1);
+        renderAllLists();
+        recalc();
+        return;
+      }
+      a.on = !a.on;
+      renderAllLists();
+      recalc();
+    };
+    box.appendChild(div);
+  });
+}
+
+function renderAllLists() {
+  renderList(MAIN_APPLIANCES, "appGrid", false);
+  renderList(OPTIONAL_APPLIANCES, "optGrid", true);
+}
+
+function buildSchemeSvg(isSolar, is3ph, invKw, battKwh, pvKw, battV, dcCable) {
+  const gridLbl = is3ph ? "3x230V / 400V" : "230V 1-PH";
+  const pvBlock = isSolar && pvKw > 0 ? `
+    <rect x="200" y="8" width="140" height="44" rx="5" fill="#102520" stroke="#1abc9c" stroke-width="1.5"/>
+    <text x="270" y="27" text-anchor="middle" fill="#eef3f8" font-size="11" font-weight="700">PV ${pvKw.toFixed(1)} kW</text>
+    <text x="270" y="42" text-anchor="middle" fill="#93a5b8" font-size="9">DC SPD + Fuse 1000V</text>
+    <line x1="270" y1="52" x2="270" y2="82" stroke="#1abc9c" stroke-width="2" stroke-dasharray="4 3"/>
+  ` : `<text x="270" y="34" text-anchor="middle" fill="#5e7285" font-size="10">${lang === "uk" ? "БЕЗ ПАНЕЛЕЙ (ЗАРЯДКА ВІД МЕРЕЖІ)" : "NO SOLAR (GRID CHARGER ONLY)"}</text>`;
+
+  return `<svg viewBox="0 0 540 215" xmlns="http://www.w3.org/2000/svg">
+    ${pvBlock}
+    <rect x="12" y="86" width="110" height="58" rx="5" fill="#131c26" stroke="#e67e22" stroke-width="1.5"/>
+    <text x="67" y="109" text-anchor="middle" fill="#eef3f8" font-size="11" font-weight="700">GRID IN</text>
+    <text x="67" y="124" text-anchor="middle" fill="#e67e22" font-size="10">${gridLbl}</text>
+    <text x="67" y="137" text-anchor="middle" fill="#93a5b8" font-size="8.5">Relay TOMZN + MCB</text>
+    <line x1="122" y1="115" x2="188" y2="115" stroke="#e67e22" stroke-width="2"/>
+    <rect x="188" y="82" width="164" height="66" rx="6" fill="#102027" stroke="#1abc9c" stroke-width="2"/>
+    <text x="270" y="106" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">HYBRID INVERTER</text>
+    <text x="270" y="123" text-anchor="middle" fill="#1abc9c" font-size="11" font-weight="700">${invKw.toFixed(1)} kW (${is3ph ? "3-PH" : "1-PH"})</text>
+    <text x="270" y="138" text-anchor="middle" fill="#93a5b8" font-size="9">Auto UPS &lt;10-20ms</text>
+    <line x1="352" y1="115" x2="412" y2="115" stroke="#1abc9c" stroke-width="2"/>
+    <rect x="412" y="80" width="116" height="70" rx="5" fill="#131c26" stroke="#1abc9c" stroke-width="1.5"/>
+    <text x="470" y="103" text-anchor="middle" fill="#eef3f8" font-size="11" font-weight="700">BACKUP LOADS</text>
+    <text x="470" y="119" text-anchor="middle" fill="#93a5b8" font-size="9">Critical Group (ATS)</text>
+    <text x="470" y="135" text-anchor="middle" fill="#93a5b8" font-size="8.5">RCD 30mA + Bypass</text>
+    <line x1="270" y1="148" x2="270" y2="168" stroke="#1abc9c" stroke-width="2.5"/>
+    <rect x="165" y="168" width="210" height="40" rx="5" fill="#0f1d24" stroke="#1abc9c" stroke-width="1.5"/>
+    <text x="270" y="186" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">BATTERY ${battKwh.toFixed(1)} kWh (${battV}V)</text>
+    <text x="270" y="200" text-anchor="middle" fill="#93a5b8" font-size="9">DC Breaker + ${dcCable} mm² Cu Cable</text>
+  </svg>`;
+}
+
+function recalc() {
+  const hrs = Math.max(1, +$("blackoutHrs").value || 8);
+  const chgWin = Math.max(1, +$("chargeWin").value || 4);
+  const chem = $("battChem").value;
+  const pvKw = mode === "apt" ? 0 : Math.max(0, +$("pvKw").value || 0);
+  const simult = Math.max(0.4, Math.min(1, +$("simult").value || 0.75));
+  const resPct = Math.max(0, Math.min(40, +$("reservePct").value || 10));
+
+  const active = [...MAIN_APPLIANCES, ...OPTIONAL_APPLIANCES].filter((a) => a.on);
+  const sumW = active.reduce((s, a) => s + a.w, 0);
+  const contW = Math.round(sumW * simult);
+  const maxSurgeDelta = active.reduce((m, a) => Math.max(m, a.w * (a.surge - 1)), 0);
+  const peakW = Math.round(contW + maxSurgeDelta);
+  const avgW = active.reduce((s, a) => s + a.w * a.duty, 0) + 45;
+
+  const dod = chem === "agm24" ? 0.50 : 0.85;
+  const battV = chem === "lfp48" ? 48 : 24;
+  const invEff = 0.90;
+
+  const usableKwh = ((avgW * hrs) / 1000 / invEff) * (1 + resPct / 100);
+  const grossKwh = Math.max(1.2, Math.ceil((usableKwh / dod) * 2) / 2);
+  const battAh = Math.ceil((grossKwh * 1000) / battV);
+
+  const reqInvKwRaw = Math.max((contW * 1.25) / 1000, peakW / 2000);
+  const stdInvs = mode === "house3" ? [6, 8, 10, 12, 15, 20] : [2.4, 3.2, 4.2, 5.5, 6.2, 8.0, 10.0];
+  const invKw = stdInvs.find((x) => x >= reqInvKwRaw) || stdInvs[stdInvs.length - 1];
+
+  const reqChargeW = (usableKwh * 1000 * 1.08) / chgWin;
+  const reqChargeA = Math.ceil(reqChargeW / battV);
+  const maxDischA = Math.ceil((invKw * 1000) / (battV * 0.9));
+  const dcBreaker = [63, 80, 100, 125, 160, 200, 250].find((x) => x >= maxDischA * 1.2) || 250;
+  const dcCable = maxDischA <= 60 ? 16 : maxDischA <= 100 ? 25 : maxDischA <= 140 ? 35 : maxDischA <= 180 ? 50 : 70;
+
+  const warnings = [];
+  if (battV === 24 && invKw > 4.2) warnings.push(lang === "uk" ? "Для інвертора >4.2 кВт переходьте на 48V LiFePO4 (менші струми, менше нагрівання)." : "Inverters >4.2 kW require 48V LiFePO4 to keep DC currents safe.");
+  if (reqChargeA > 100) warnings.push(lang === "uk" ? `Потрібен зарядний струм ${reqChargeA}A за ${chgWin} год — перевірте макс. струм заряду інвертора та BMS.` : `Recharge needs ${reqChargeA}A in ${chgWin}h — verify inverter & BMS max charge amps.`);
+  if (mode === "apt" && invKw > 6.2) warnings.push(lang === "uk" ? "Потужність >6.2 кВт може перевищити ввідний автомат квартири — вимкніть зайві нагрівачі." : "Warning: >6.2 kW may exceed standard apartment main breaker.");
+
+  const wb = $("warnBox");
+  if (warnings.length) { wb.style.display = "block"; wb.innerHTML = warnings.join("<br>"); } else { wb.style.display = "none"; }
+
+  $("kInvVal").textContent = `${invKw.toFixed(1)} kW / ${(peakW/1000).toFixed(1)} kW`;
+  $("kInvHint").textContent = lang === "uk" ? `Робоче ~${contW} Вт (сер. ${Math.round(avgW)} Вт, ${active.length} прил.)` : `Active ~${contW}W (avg ${Math.round(avgW)}W, ${active.length} items)`;
+  $("kBattVal").textContent = `${grossKwh.toFixed(1)} kWh`;
+  $("kBattHint").textContent = `${battV}V · ~${battAh} Ah (${lang === "uk" ? "корисних" : "usable"} ${usableKwh.toFixed(1)} kWh)`;
+  $("kChgVal").textContent = `${reqChargeA} A`;
+  $("kChgHint").textContent = `${(reqChargeW/1000).toFixed(1)} kW (${chgWin}h)`;
+  $("kCabVal").textContent = `${dcCable} mm² / ${dcBreaker}A`;
+  $("kCabHint").textContent = `Max DC ~${maxDischA}A @ ${battV}V`;
+
+  $("svgScheme").innerHTML = buildSchemeSvg(mode !== "apt", mode === "house3", invKw, grossKwh, pvKw, battV, dcCable);
+
+  const mult = tier === "eco" ? 0.82 : tier === "pro" ? 1.38 : 1.0;
+  const invModel = mode === "house3"
+    ? (tier === "pro" ? `Deye SUN-${invKw}K-SG04LP3 (3-ph)` : `Hybrid 3-ph ${invKw} kW (Deye/Solis)`)
+    : (tier === "eco" ? `Easun ISolar SMH-III ${invKw}K` : tier === "pro" ? `Deye SUN-${invKw}K-SG03LP1 / Victron` : `Deye / LuxPower / Anern ${invKw} kW`);
+  const invUsd = Math.round((mode === "house3" ? 1150 + invKw * 110 : 320 + invKw * 95) * mult);
+  const battModules = Math.max(1, Math.ceil(grossKwh / (battV === 48 ? 5.12 : 2.56)));
+  const battSpec = chem === "agm24" ? `${battModules * 2}× AGM 12V 100Ah` : `${battModules}× LiFePO4 ${battV}V 100Ah BMS (${(battModules * (battV === 48 ? 5.12 : 2.56)).toFixed(1)} kWh)`;
+  const battUsd = Math.round((chem === "agm24" ? battModules * 360 : battModules * (battV === 48 ? 820 : 460)) * (tier === "pro" ? 1.25 : tier === "eco" ? 0.9 : 1.0));
+
+  const bom = [
+    { c: lang === "uk" ? "Гібридний інвертор" : "Hybrid Inverter", s: invModel, usd: invUsd },
+    { c: lang === "uk" ? "Акумуляторний банк" : "Battery Bank", s: battSpec, usd: battUsd },
+    { c: lang === "uk" ? "Захист AC + Реле напруги" : "AC Protection + Voltage Relay", s: `TOMZN TOMPD-63SW + I-0-II Bypass + RCD 30mA`, usd: mode === "house3" ? 190 : 95 },
+    { c: lang === "uk" ? "DC-захист та силовий кабель" : "DC Breaker & Battery Cable", s: `DC MCB ${dcBreaker}A + ${dcCable} mm² Cu + lugs`, usd: Math.round(55 + dcCable * 1.4) },
+  ];
+  if (mode !== "apt" && pvKw > 0) {
+    const panels = Math.ceil((pvKw * 1000) / 580);
+    bom.push({ c: lang === "uk" ? "Сонячні панелі + кріплення" : "Solar Panels + Mounting", s: `${panels}× 580W N-Type + Al rails + DC SPD + 6mm² PV`, usd: Math.round(pvKw * 245) });
+  }
+  bom.push({ c: lang === "uk" ? "Монтаж і пусконаладка" : "Installation & Commissioning", s: mode === "apt" ? "Щит + АВР + тест блекауту" : "Щит + СЕС + заземлення + тест", usd: Math.round((mode === "apt" ? 180 : 420 + pvKw * 55) * (tier === "pro" ? 1.2 : 1.0)) });
+  lastBom = bom;
+
+  const totalUsd = bom.reduce((s, r) => s + r.usd, 0);
+  $("bomBody").innerHTML = bom.map((r) => `<tr><td>${r.c}</td><td>${r.s}</td><td class="num">${fmtMoney(r.usd)}</td></tr>`).join("")
+    + `<tr class="total-row"><td colspan="2">${lang === "uk" ? "РАЗОМ ОРІЄНТОВНО" : "ESTIMATED TOTAL"}</td><td class="num">${fmtMoney(totalUsd)}</td></tr>`;
+}
+
+function setLang(l) {
+  lang = l;
+  $("langUa").classList.toggle("active", l === "uk");
+  $("langEn").classList.toggle("active", l === "en");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (I18N[l][k]) el.textContent = I18N[l][k]; });
+  $("newAppName").placeholder = l === "uk" ? "Напр. Камери + NVR / Циркуляція" : "e.g. CCTV NVR / Water Filter";
+  renderAllLists();
+  recalc();
+}
+
+function setMode(m) {
+  mode = m;
+  $("modeApt").classList.toggle("active", m === "apt");
+  $("modeHouse1").classList.toggle("active", m === "house1");
+  $("modeHouse3").classList.toggle("active", m === "house3");
+  if (m === "apt") { $("pvKw").value = 0; $("pvKw").disabled = true; }
+  else { $("pvKw").disabled = false; if (+$("pvKw").value === 0) $("pvKw").value = m === "house3" ? 12 : 6; }
+  recalc();
+}
+
+function setTier(t) {
+  tier = t;
+  $("tierEco").classList.toggle("active", t === "eco");
+  $("tierOpt").classList.toggle("active", t === "opt");
+  $("tierPro").classList.toggle("active", t === "pro");
+  recalc();
+}
+
+document.querySelectorAll(".info-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const target = $(btn.getAttribute("data-tip"));
+    if (target) target.classList.toggle("open");
+  });
+});
+
+$("addAppBtn").onclick = () => {
+  const name = $("newAppName").value.trim();
+  const w = Math.max(5, +$("newAppW").value || 50);
+  const duty = Math.max(0.05, Math.min(1, (+$("newAppDuty").value || 100) / 100));
+  const surge = $("newAppMotor").checked ? 3.0 : 1.0;
+  if (!name) return;
+  OPTIONAL_APPLIANCES.push({ id: "c_" + Date.now(), uk: name, en: name, w, duty, surge, on: true, custom: true });
+  $("newAppName").value = "";
+  $("newAppMotor").checked = false;
+  renderAllLists();
+  recalc();
+};
+
+$("langUa").onclick = () => setLang("uk");
+$("langEn").onclick = () => setLang("en");
+$("modeApt").onclick = () => setMode("apt");
+$("modeHouse1").onclick = () => setMode("house1");
+$("modeHouse3").onclick = () => setMode("house3");
+$("tierEco").onclick = () => setTier("eco");
+$("tierOpt").onclick = () => setTier("opt");
+$("tierPro").onclick = () => setTier("pro");
+["currency", "blackoutHrs", "chargeWin", "battChem", "pvKw", "simult", "reservePct"].forEach((id) => $(id).addEventListener("input", recalc));
+$("printBtn").onclick = () => window.print();
+$("csvBtn").onclick = () => {
+  const cur = $("currency").value;
+  const rows = ["Component,Specification,EstimatedCost,Currency", ...lastBom.map((r) => `"${r.c}","${r.s}",${Math.round(r.usd * FX[cur])},${cur}`)];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "energy_backup_bom.csv";
+  a.click();
+};
+
+setMode("apt");
+renderAllLists();
+recalc();
+</script>
+<script src="../shared/feedback.js" data-tool="energy-designer" data-title="Home Energy Independence & Solar Backup Designer"></script>
+</body>
+</html>
