@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechCraft Engineering Tools &amp; Technical Documentation</title>
+  <style>
+    :root { --bg: #0e1318; --card: #161d24; --line: #27323e; --text: #edf2f7; --muted: #90a2b4; --amber: #e67e22; --teal: #1abc9c; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 64px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
+    .eyebrow { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+    h1 { font-size: 30px; margin-top: 8px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); max-width: 680px; margin-top: 10px; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 700; }
+    h2 { font-size: 18px; margin: 8px 0; }
+    p { color: var(--muted); font-size: 14px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .price { font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; color: var(--text); }
+    .btn { text-decoration: none; background: var(--amber); color: #111; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 4px; }
+    .btn.alt { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
+    .services { margin-top: 38px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+    ul { margin: 12px 0 0 18px; color: var(--muted); font-size: 14px; }
+    li { margin-bottom: 6px; }
+    footer { margin-top: 40px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Engineering Workshop &amp; Production Utilities</div>
+      <h1>Practical Costing Tools, BOM Automation &amp; Technical Specs</h1>
+      <p class="lead">Built for small hardware teams, 3D print farms, and industrial contractors who need accurate unit economics, clean procurement BOMs, and audit-ready handover documentation.</p>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <div class="tag">Web App + Python CLI</div>
+          <h2>3D Printing Cost &amp; Quote Calculator</h2>
+          <p>Calculates material purge waste, printer power draw, hourly machine depreciation, scrap buffer, labor, batch discounts, and printable client quotes in USD, EUR, or UAH.</p>
+        </div>
+        <div class="meta">
+          <span class="price">$19</span>
+          <a class="btn alt" href="./calculator/">Live Demo</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">Hardware Procurement Tool</div>
+          <h2>Electronics &amp; Mechanical BOM Estimator</h2>
+          <p>Consolidates KiCad, EasyEDA, and CAD CSV part lists into grouped procurement sheets with 1/10/100-unit landed cost curves, assembly estimates, and lead-time risk flags.</p>
+        </div>
+        <div class="meta">
+          <span class="price">$29</span>
+          <a class="btn" href="https://send.monobank.ua/jar/3c7BCcbRrv" target="_blank" rel="noopener">Order Kit</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <div class="tag">EN / UA Documentation Kit</div>
+          <h2>Engineering Spec &amp; QA Handover Pack</h2>
+          <p>Ready-to-use Hardware/Software Engineering Specification, Production Commissioning Checklist, and Bilingual Client Operations Manual formatted for immediate client sign-off.</p>
+        </div>
+        <div class="meta">
+          <span class="price">$24</span>
+          <a class="btn" href="https://send.monobank.ua/jar/3c7BCcbRrv" target="_blank" rel="noopener">Order Kit</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="services">
+      <div class="eyebrow">Custom Engineering Services (Remote Worldwide)</div>
+      <h2>Direct Fixed-Price Packages</h2>
+      <ul>
+        <li><strong>Custom Python Automation &amp; Telegram Alert Systems ($45-$150):</strong> Inverter/meter telemetry, inventory monitoring, automated Excel/PDF reporting.</li>
+        <li><strong>PCB &amp; Hardware BOM Audit ($35-$90):</strong> Part consolidation, alternate sourcing for long-lead ICs, and unit cost optimization for 10-500 unit runs.</li>
+        <li><strong>Short-Form Video Analytics &amp; Multi-Language Subtitles ($30-$70):</strong> Competitor engagement spreadsheets and frame-accurate .srt subtitle packs.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Deliverables tested on Linux/Windows. Zero recurring SaaS fees.</span>
+      <span>Direct settlement: USD / EUR / UAH</span>
+    </footer>
+  </div>
+</body>
+</html>
