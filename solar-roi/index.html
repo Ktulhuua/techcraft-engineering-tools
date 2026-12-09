@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор окупності СЕС + двозонного тарифу День/Ніч</title>
+  <style>
+    :root { --bg:#0e1318; --surf:#151c23; --line:#283442; --text:#eef3f8; --muted:#93a5b8; --amber:#e67e22; --teal:#1abc9c; --mono:ui-monospace,'Cascadia Mono',Consolas,monospace; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.5; padding:24px 16px 56px; }
+    .wrap { max-width:1140px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; flex-wrap:wrap; }
+    h1 { font-size:22px; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .top-ctl { display:flex; gap:8px; }
+    .pill { display:inline-flex; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+    .pill button { background:var(--surf); color:var(--muted); border:none; padding:7px 12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .pill button.active { background:var(--amber); color:#111; }
+    select, input { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:4px; padding:8px 10px; font-family:var(--mono); font-size:13px; width:100%; }
+    select:focus, input:focus { outline:none; border-color:var(--teal); }
+    .grid { display:grid; grid-template-columns:1.05fr 1.2fr; gap:18px; }
+    @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surf); border:1px solid var(--line); border-radius:6px; padding:18px; margin-bottom:18px; }
+    .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:0.09em; color:var(--amber); margin-bottom:14px; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:540px) { .fields { grid-template-columns:1fr; } }
+    .fld { display:flex; flex-direction:column; gap:4px; }
+    .fld-head { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; color:var(--text); font-weight:600; }
+    .info-btn { width:18px; height:18px; border-radius:50%; border:1px solid #3c5064; background:#101922; color:var(--teal); font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0; line-height:1; }
+    .info-pop { display:none; background:#0b1620; border-left:2px solid var(--teal); padding:7px 9px; border-radius:3px; font-size:11.5px; color:#cde2f0; margin-top:3px; line-height:1.45; }
+    .info-pop.open { display:block; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+    .kpi { background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:12px; }
+    .kpi .k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .kpi .v { font-family:var(--mono); font-size:21px; font-weight:700; color:var(--teal); margin-top:2px; }
+    .kpi .h { font-size:11px; color:var(--muted); margin-top:2px; }
+    .chart-box { background:#091017; border:1px solid var(--line); border-radius:5px; padding:10px; margin-bottom:14px; }
+    .chart-box svg { width:100%; height:auto; display:block; }
+    .legend { display:flex; gap:16px; font-size:11px; color:var(--muted); margin-bottom:6px; }
+    .dot { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+    .actions { display:flex; gap:10px; margin-top:10px; }
+    button.act { flex:1; padding:10px; border-radius:4px; border:1px solid var(--line); background:#1d2732; color:var(--text); font-weight:700; font-size:13px; cursor:pointer; }
+    button.act.primary { background:var(--amber); border-color:var(--amber); color:#111; }
+    @media print { .top-ctl, .actions, .info-btn { display:none; } body { background:#fff; color:#111; } .panel, .kpi, .chart-box { background:#fff; border-color:#bbb; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">Калькулятор окупності СЕС + двозонного тарифу День/Ніч</h1>
+      <p class="sub" data-i18n="sub">Натисни ⓘ біля будь-якого параметра для простого пояснення. Реальна сезонна генерація (літо vs зима) та 10-річний кешфлоу.</p>
+    </div>
+    <div class="top-ctl">
+      <div class="pill"><button id="langUa" class="active">UA</button><button id="langEn">EN</button></div>
+      <select id="currency" style="width:auto;"><option value="UAH" selected>UAH (₴)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option></select>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2 data-i18n="pIn">Параметри СЕС і споживання</h2>
+      <div class="fields">
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="region">Регіон (сонячність)</span><button type="button" class="info-btn" data-tip="tipReg">i</button></div>
+          <select id="region">
+            <option value="1120">Україна Захід (~1120 кВт·год/кВт)</option>
+            <option value="1210" selected>Україна Центр (~1210 кВт·год/кВт)</option>
+            <option value="1340">Україна Південь (~1340 кВт·год/кВт)</option>
+            <option value="1050">Центральна Європа (~1050)</option>
+            <option value="1520">Південна Європа (~1520)</option>
+          </select>
+          <div id="tipReg" class="info-pop" data-i18n="tipReg">Скільки електроенергії виробляє 1 кВт панелей за рік у вашому регіоні. Чим південніше — тим більше сонячних днів і швидша окупність.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="pvKw">Потужність СЕС (кВт)</span><button type="button" class="info-btn" data-tip="tipPv">i</button></div>
+          <input id="pvKw" type="number" min="2" max="50" step="1" value="12">
+          <div id="tipPv" class="info-pop" data-i18n="tipPv">Сумарна потужність сонячних панелей (наприклад 20 панелей по 600 Вт = 12 кВт). Більша СЕС швидше перекриває будинок у похмурі дні, але коштує дорожче.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="battKwh">АКБ LiFePO4 (кВт·год)</span><button type="button" class="info-btn" data-tip="tipBatt">i</button></div>
+          <input id="battKwh" type="number" min="0" max="60" step="2.5" value="15">
+          <div id="tipBatt" class="info-pop" data-i18n="tipBatt">Ємність батареї дозволяє зберігати денну сонячну енергію на вечір і ніч. Без АКБ ви використовуєте лише ~35–45% сонця, з АКБ — 75–90%.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="capex">Бюджет СЕС «під ключ» ($)</span><button type="button" class="info-btn" data-tip="tipCap">i</button></div>
+          <input id="capexUsd" type="number" min="500" step="250" value="10500">
+          <div id="tipCap" class="info-pop" data-i18n="tipCap">Повна вартість усієї станції (панелі + інвертор + АКБ + кріплення + кабелі + монтаж) у доларах. Прямо визначає строк окупності.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="monKwh">Споживання будинку (кВт·год/міс)</span><button type="button" class="info-btn" data-tip="tipMon">i</button></div>
+          <input id="monKwh" type="number" min="100" step="50" value="900">
+          <div id="tipMon" class="info-pop" data-i18n="tipMon">Скільки кВт·год ви витрачаєте за місяць по платіжці. Чим більше власне споживання (електроопалення, бойлер, сервери), тим швидше СЕС себе окуповує.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="dayTar">Денний тариф (07:00–23:00)</span><button type="button" class="info-btn" data-tip="tipDay">i</button></div>
+          <input id="dayTariff" type="number" min="0.05" step="0.1" value="4.32">
+          <div id="tipDay" class="info-pop" data-i18n="tipDay">Ціна 1 кВт·год з мережі вдень (для України 4.32 ₴). Кожен зекономлений СЕС кіловат економить саме цю суму.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="nightTar">Нічний тариф (23:00–07:00)</span><button type="button" class="info-btn" data-tip="tipNight">i</button></div>
+          <input id="nightTariff" type="number" min="0.02" step="0.1" value="2.16">
+          <div id="tipNight" class="info-pop" data-i18n="tipNight">Пільгова ціна з двозонним лічильником вночі (в Україні −50%, тобто 2.16 ₴). Взимку вигідно заряджати АКБ і гріти воду саме вночі.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="nightShare">Частка нічного бойлера / ТН (%)</span><button type="button" class="info-btn" data-tip="tipShift">i</button></div>
+          <input id="nightShiftPct" type="number" min="0" max="70" step="5" value="35">
+          <div id="tipShift" class="info-pop" data-i18n="tipShift">Який відсоток залишкового споживання з мережі ви переносите на ніч (бойлер по таймеру, пралка, зарядка АКБ). Зменшує зимові рахунки майже вдвічі.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="esc">Річне зростання тарифу (%)</span><button type="button" class="info-btn" data-tip="tipEsc">i</button></div>
+          <input id="tariffGrowth" type="number" min="0" max="20" step="1" value="8">
+          <div id="tipEsc" class="info-pop" data-i18n="tipEsc">На скільки % щороку дорожчає електрика. Чим швидше ростуть тарифи, тим вигіднішою стає власна СЕС на горизонті 5–10 років. Поставте 0 для песимістичного розрахунку.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="selfUse">Власне споживання сонця (%)</span><button type="button" class="info-btn" data-tip="tipSelf">i</button></div>
+          <input id="selfUsePct" type="number" min="30" max="100" step="5" value="82">
+          <div id="tipSelf" class="info-pop" data-i18n="tipSelf">Яку частку денної генерації СЕС ваш будинок і АКБ реально встигають спожити (решта влітку може просто не відбиратись, якщо немає продажу в мережу). З АКБ норма 75–85%.</div>
+        </div>
+      </div>
+    </section>
+
+    <div>
+      <section class="panel">
+        <h2 data-i18n="pRes">Фінансовий результат</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k" data-i18n="kGen">Річна генерація СЕС</div><div id="kGenVal" class="v">--</div><div id="kGenHint" class="h">--</div></div>
+          <div class="kpi"><div class="k" data-i18n="kSave">Економія за 1-й рік</div><div id="kSaveVal" class="v">--</div><div id="kSaveHint" class="h">--</div></div>
+          <div class="kpi"><div class="k" data-i18n="kPay">Окупність (Payback)</div><div id="kPayVal" class="v">--</div><div id="kPayHint" class="h">--</div></div>
+          <div class="kpi"><div class="k" data-i18n="kNet10">Чистий профіт за 10 років</div><div id="kNetVal" class="v">--</div><div id="kNetHint" class="h">--</div></div>
+        </div>
+
+        <h2 data-i18n="chSeason">Сезонна генерація по місяцях (кВт·год)</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:#1abc9c;"></i><span data-i18n="legGen">Генерація СЕС</span></span>
+          <span><i class="dot" style="background:#e67e22;"></i><span data-i18n="legLoad">Споживання будинку</span></span>
+        </div>
+        <div id="seasonChart" class="chart-box"></div>
+
+        <h2 data-i18n="chCash">10-річний кумулятивний кешфлоу</h2>
+        <div id="cashChart" class="chart-box"></div>
+
+        <div class="actions">
+          <button id="csvBtn" class="act" data-i18n="csv">Експорт прогнозу (CSV)</button>
+          <button id="printBtn" class="act primary" data-i18n="pdf">Друк / Зберегти PDF</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEIGHTS = [0.028, 0.044, 0.082, 0.108, 0.132, 0.138, 0.136, 0.122, 0.092, 0.060, 0.034, 0.024];
+const MONTHS_UK = ["Січ","Лют","Бер","Кві","Тра","Чер","Лип","Сер","Вер","Жов","Лис","Гру"];
+const MONTHS_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FX = { USD: 1, EUR: 0.93, UAH: 41.5 };
+const SYM = { USD: "$", EUR: "€", UAH: "₴" };
+
+const I18N = {
+  uk: {
+    title: "Калькулятор окупності СЕС + двозонного тарифу День/Ніч",
+    sub: "Натисни ⓘ біля будь-якого параметра для простого пояснення. Реальна сезонна генерація (літо vs зима) та 10-річний кешфлоу.",
+    pIn: "Параметри СЕС і споживання", region: "Регіон (сонячність)", pvKw: "Потужність СЕС (кВт)", battKwh: "АКБ LiFePO4 (кВт·год)",
+    capex: "Бюджет СЕС «під ключ» ($)", monKwh: "Споживання будинку (кВт·год/міс)", dayTar: "Денний тариф (07:00–23:00)",
+    nightTar: "Нічний тариф (23:00–07:00)", nightShare: "Частка нічного бойлера / ТН (%)", esc: "Річне зростання тарифу (%)", selfUse: "Власне споживання сонця (%)",
+    tipReg: "Скільки електроенергії виробляє 1 кВт панелей за рік у вашому регіоні. Чим південніше — тим більше сонця і швидша окупність.",
+    tipPv: "Сумарна потужність сонячних панелей (напр. 20 шт × 600 Вт = 12 кВт). Більша СЕС краще перекриває будинок у похмурі дні.",
+    tipBatt: "Батарея зберігає денну енергію на вечір і ніч. Без АКБ ви споживаєте ~35–45% сонця, з АКБ — 75–90%.",
+    tipCap: "Повна вартість усієї станції (панелі, інвертор, АКБ, кріплення, кабель, монтаж) у доларах. Прямо визначає строк окупності.",
+    tipMon: "Скільки кВт·год ви витрачаєте за місяць по платіжці. Чим більше споживання, тим швидше станція окупається.",
+    tipDay: "Ціна 1 кВт·год з мережі вдень (Україна 4.32 ₴). Кожен зекономлений кіловат економить саме цю суму.",
+    tipNight: "Пільгова ціна з двозонним лічильником вночі (Україна 2.16 ₴). Взимку вигідно гріти воду та заряджати АКБ вночі.",
+    tipShift: "Відсоток залишкового споживання з мережі, який ви переносите на ніч (бойлер по таймеру, пралка, зарядка АКБ).",
+    tipEsc: "На скільки % щороку дорожчає електрика. Поставте 0% для консервативного розрахунку без інфляції.",
+    tipSelf: "Яку частку денної генерації будинок і АКБ реально встигають спожити. З АКБ типова норма 75–85%.",
+    pRes: "Фінансовий результат", kGen: "Річна генерація СЕС", kSave: "Економія за 1-й рік", kPay: "Окупність (Payback)", kNet10: "Чистий профіт за 10 років",
+    chSeason: "Сезонна генерація по місяцях (кВт·год)", legGen: "Генерація СЕС", legLoad: "Споживання будинку",
+    chCash: "10-річний кумулятивний кешфлоу", csv: "Експорт прогнозу (CSV)", pdf: "Друк / Зберегти PDF"
+  },
+  en: {
+    title: "Solar PV Payback & Dual-Zone Day/Night Tariff ROI Calculator",
+    sub: "Click ⓘ next to any input for a plain-English guide. Shows realistic winter vs summer generation and 10-year net cashflow.",
+    pIn: "Solar & Consumption Parameters", region: "Region (Annual Solar Yield)", pvKw: "Solar Array Size (kW)", battKwh: "LiFePO4 Battery (kWh)",
+    capex: "Turnkey System Cost (USD)", monKwh: "Monthly Usage (kWh/mo)", dayTar: "Day Tariff (07:00-23:00)",
+    nightTar: "Night Tariff (23:00-07:00)", nightShare: "Night Boiler / Heat-Pump Shift (%)", esc: "Annual Tariff Increase (%)", selfUse: "Solar Self-Consumption (%)",
+    tipReg: "How many kWh each 1 kW of solar panels produces per year in your region. Sunnier southern regions pay back faster.",
+    tipPv: "Total rated power of rooftop panels (e.g., 20 × 600W = 12 kW). Larger arrays cover cloudy days better but raise upfront cost.",
+    tipBatt: "Battery stores daytime solar for evening/night use. Without a battery you self-consume ~35-45%; with a battery ~75-90%.",
+    tipCap: "Complete turnkey price (panels, inverter, battery, rails, wiring, labor) in USD. Directly determines payback years.",
+    tipMon: "Your average monthly electricity consumption from your utility bill. Higher usage speeds up solar payback.",
+    tipDay: "Peak daytime utility rate per kWh. Every kWh generated and used by your solar array directly saves this rate.",
+    tipNight: "Off-peak night rate with a dual-zone meter. Shifting winter heating and battery top-ups to night cuts grid bills in half.",
+    tipShift: "Share of remaining grid power shifted to off-peak night hours via timers (water heater, dishwasher, battery recharge).",
+    tipEsc: "Expected annual electricity price increase (%). Higher utility inflation shortens payback. Set to 0 for a flat-rate baseline.",
+    tipSelf: "Percentage of solar energy actually used by your home and battery instead of being curtailed in summer. Typical with battery: 75-85%.",
+    pRes: "Financial Summary", kGen: "Annual Solar Yield", kSave: "Year-1 Savings", kPay: "Payback Period", kNet10: "10-Year Net Profit",
+    chSeason: "Monthly Seasonal Generation vs Load (kWh)", legGen: "Solar Generation", legLoad: "House Consumption",
+    chCash: "10-Year Cumulative Cashflow", csv: "Export 10-Yr Forecast (CSV)", pdf: "Print / Save PDF"
+  }
+};
+
+let lang = "uk";
+let lastYears = [];
+const $ = (id) => document.getElementById(id);
+
+function fmtCur(v) {
+  const s = SYM[$("currency").value] || "₴";
+  return `${v < 0 ? "-" : ""}${s}${Math.round(Math.abs(v)).toLocaleString("en-US")}`;
+}
+
+function recalc() {
+  const cur = $("currency").value;
+  const yieldPerKw = +$("region").value || 1210;
+  const pvKw = Math.max(1, +$("pvKw").value || 12);
+  const capexLocal = Math.max(100, (+$("capexUsd").value || 10500) * FX[cur]);
+  const monKwh = Math.max(50, +$("monKwh").value || 900);
+  const dayT = Math.max(0.01, +$("dayTariff").value || 4.32);
+  const nightT = Math.max(0.01, +$("nightTariff").value || 2.16);
+  const nightPct = Math.max(0, Math.min(80, +$("nightShiftPct").value || 35)) / 100;
+  const growth = Math.max(0, Math.min(25, +$("tariffGrowth").value || 8)) / 100;
+  const selfUse = Math.max(20, Math.min(100, +$("selfUsePct").value || 82)) / 100;
+
+  const annualGen = pvKw * yieldPerKw;
+  const monthlyGen = WEIGHTS.map((w) => Math.round(annualGen * w));
+  const usedSolarAnnual = monthlyGen.reduce((s, g) => s + Math.min(monKwh, g * selfUse), 0);
+  const gridRemainingAnnual = Math.max(0, monKwh * 12 - usedSolarAnnual);
+
+  const baselineAnnualCost = monKwh * 12 * dayT;
+  const solarSavingsY1 = usedSolarAnnual * dayT;
+  const nightSavingsY1 = gridRemainingAnnual * nightPct * Math.max(0, dayT - nightT);
+  const totalSavingsY1 = solarSavingsY1 + nightSavingsY1;
+
+  let cum = -capexLocal;
+  let paybackYr = null;
+  const years = [];
+  for (let y = 1; y <= 10; y++) {
+    const deg = Math.pow(0.995, y - 1);
+    const esc = Math.pow(1 + growth, y - 1);
+    const saveY = (solarSavingsY1 * deg + nightSavingsY1) * esc;
+    const prev = cum;
+    cum += saveY;
+    if (paybackYr === null && cum >= 0) paybackYr = (y - 1) + Math.abs(prev) / saveY;
+    years.push({ year: y, savings: saveY, cumulative: cum });
+  }
+  lastYears = years;
+
+  $("kGenVal").textContent = `${Math.round(annualGen).toLocaleString("en-US")} kWh`;
+  $("kGenHint").textContent = `${lang === "uk" ? "Зима (Гру)" : "Winter (Dec)"}: ${monthlyGen[11]} · ${lang === "uk" ? "Літо (Чер)" : "Summer (Jun)"}: ${monthlyGen[5]} kWh`;
+  $("kSaveVal").textContent = fmtCur(totalSavingsY1);
+  $("kSaveHint").textContent = `${lang === "uk" ? "СЕС" : "Solar"}: ${fmtCur(solarSavingsY1)} + ${lang === "uk" ? "Ніч" : "Night"}: ${fmtCur(nightSavingsY1)}`;
+  $("kPayVal").textContent = paybackYr ? `${paybackYr.toFixed(1)} ${lang === "uk" ? "р." : "yrs"}` : `>10 ${lang === "uk" ? "р." : "yrs"}`;
+  $("kPayHint").textContent = `CAPEX: ${fmtCur(capexLocal)} (${lang === "uk" ? "без кредитів" : "cash"})`;
+  $("kNetVal").textContent = fmtCur(cum);
+  $("kNetHint").textContent = `${lang === "uk" ? "Рахунок/рік без СЕС" : "Baseline bill/yr"}: ${fmtCur(baselineAnnualCost)}`;
+
+  const maxBar = Math.max(monKwh * 1.15, ...monthlyGen);
+  const mLabels = lang === "uk" ? MONTHS_UK : MONTHS_EN;
+  const bars = monthlyGen.map((g, i) => {
+    const x = 14 + i * 42;
+    const h = Math.round((g / maxBar) * 110);
+    const y = 128 - h;
+    return `<rect x="${x}" y="${y}" width="26" height="${h}" rx="2" fill="#1abc9c" opacity="0.88"/>
+      <text x="${x + 13}" y="${y - 4}" text-anchor="middle" fill="#cfe9f5" font-size="8.5" font-family="monospace">${g}</text>
+      <text x="${x + 13}" y="143" text-anchor="middle" fill="#93a5b8" font-size="9.5">${mLabels[i]}</text>`;
+  }).join("");
+  const loadY = Math.round(128 - (monKwh / maxBar) * 110);
+  $("seasonChart").innerHTML = `<svg viewBox="0 0 520 152" xmlns="http://www.w3.org/2000/svg">${bars}<line x1="8" y1="${loadY}" x2="512" y2="${loadY}" stroke="#e67e22" stroke-width="2" stroke-dasharray="5 3"/></svg>`;
+
+  const minC = Math.min(-capexLocal, ...years.map((r) => r.cumulative));
+  const maxC = Math.max(capexLocal * 0.25, ...years.map((r) => r.cumulative));
+  const span = Math.max(1, maxC - minC);
+  const mapY = (v) => Math.round(122 - ((v - minC) / span) * 104);
+  const zeroY = mapY(0);
+  const pts = [{ year: 0, cumulative: -capexLocal }, ...years].map((r, i) => `${24 + i * 47},${mapY(r.cumulative)}`).join(" ");
+  const dots = years.map((r, i) => {
+    const cx = 24 + (i + 1) * 47;
+    const cy = mapY(r.cumulative);
+    return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${r.cumulative >= 0 ? "#1abc9c" : "#e67e22"}"/><text x="${cx}" y="138" text-anchor="middle" fill="#93a5b8" font-size="9">Y${r.year}</text>`;
+  }).join("");
+  $("cashChart").innerHTML = `<svg viewBox="0 0 520 146" xmlns="http://www.w3.org/2000/svg"><line x1="16" y1="${zeroY}" x2="508" y2="${zeroY}" stroke="#5a6d80" stroke-width="1" stroke-dasharray="4 3"/><text x="18" y="${zeroY - 4}" fill="#93a5b8" font-size="8.5">0 (Breakeven)</text><polyline fill="none" stroke="#1abc9c" stroke-width="2.4" points="${pts}"/>${dots}</svg>`;
+}
+
+function setLang(l) {
+  lang = l;
+  $("langUa").classList.toggle("active", l === "uk");
+  $("langEn").classList.toggle("active", l === "en");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (I18N[l][k]) el.textContent = I18N[l][k]; });
+  recalc();
+}
+
+document.querySelectorAll(".info-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const target = $(btn.getAttribute("data-tip"));
+    if (target) target.classList.toggle("open");
+  });
+});
+
+$("langUa").onclick = () => setLang("uk");
+$("langEn").onclick = () => setLang("en");
+$("currency").addEventListener("change", () => {
+  const c = $("currency").value;
+  $("dayTariff").value = c === "UAH" ? 4.32 : c === "EUR" ? 0.28 : 0.16;
+  $("nightTariff").value = c === "UAH" ? 2.16 : c === "EUR" ? 0.15 : 0.09;
+  recalc();
+});
+["region", "pvKw", "battKwh", "capexUsd", "monKwh", "dayTariff", "nightTariff", "nightShiftPct", "tariffGrowth", "selfUsePct"].forEach((id) => $(id).addEventListener("input", recalc));
+$("printBtn").onclick = () => window.print();
+$("csvBtn").onclick = () => {
+  const cur = $("currency").value;
+  const csv = ["Year,AnnualSavings,CumulativeCashflow,Currency", ...lastYears.map((r) => `${r.year},${Math.round(r.savings)},${Math.round(r.cumulative)},${cur}`)].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "solar_roi_10yr.csv";
+  a.click();
+};
+recalc();
+</script>
+<script src="../shared/feedback.js" data-tool="solar-roi" data-title="Solar PV & Dual-Zone Tariff ROI Calculator"></script>
+</body>
+</html>
