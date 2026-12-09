@@ -3,91 +3,257 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TechCraft Engineering Tools &amp; Technical Documentation</title>
+  <title>TechCraft Engineering Tools — Solar, Backup Power, Cable, BOM &amp; 3D Print Calculators</title>
   <style>
-    :root { --bg: #0e1318; --card: #161d24; --line: #27323e; --text: #edf2f7; --muted: #90a2b4; --amber: #e67e22; --teal: #1abc9c; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 36px 20px 64px; }
-    header { border-bottom: 1px solid var(--line); padding-bottom: 24px; margin-bottom: 32px; }
-    .eyebrow { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
-    h1 { font-size: 30px; margin-top: 8px; letter-spacing: -0.02em; }
-    .lead { color: var(--muted); max-width: 680px; margin-top: 10px; font-size: 15px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
-    .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); font-weight: 700; }
-    h2 { font-size: 18px; margin: 8px 0; }
-    p { color: var(--muted); font-size: 14px; }
-    .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-    .price { font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; color: var(--text); }
-    .btn { text-decoration: none; background: var(--amber); color: #111; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 4px; }
-    .btn.alt { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
-    .services { margin-top: 38px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
-    ul { margin: 12px 0 0 18px; color: var(--muted); font-size: 14px; }
-    li { margin-bottom: 6px; }
-    footer { margin-top: 40px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    :root { --bg:#0e1318; --card:#161d24; --line:#27323e; --text:#edf2f7; --muted:#90a2b4; --amber:#e67e22; --teal:#1abc9c; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; line-height:1.55; }
+    .wrap { max-width:1080px; margin:0 auto; padding:34px 20px 64px; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:28px; flex-wrap:wrap; }
+    .eyebrow { font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--amber); font-weight:700; }
+    h1 { font-size:28px; margin-top:6px; letter-spacing:-0.02em; }
+    .lead { color:var(--muted); max-width:700px; margin-top:8px; font-size:14.5px; }
+    .pill { display:inline-flex; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+    .pill button { background:var(--card); color:var(--muted); border:none; padding:7px 12px; font-weight:700; font-size:12px; cursor:pointer; }
+    .pill button.active { background:var(--amber); color:#111; }
+    .sec-h { font-size:12px; text-transform:uppercase; letter-spacing:0.09em; color:var(--teal); margin:24px 0 12px; font-weight:700; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .tag { font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--teal); font-weight:700; }
+    h2 { font-size:17px; margin:8px 0 6px; }
+    p { color:var(--muted); font-size:13.5px; }
+    .rate-row { display:flex; align-items:center; gap:4px; margin-top:12px; font-size:12px; color:var(--muted); }
+    .r-star { background:transparent; border:none; font-size:18px; color:#3c4d5e; cursor:pointer; padding:1px; line-height:1; }
+    .r-star.on, .r-star:hover { color:#f1c40f; }
+    .r-val { font-family:ui-monospace,Consolas,monospace; margin-left:6px; font-size:11.5px; }
+    .meta { display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+    .price { font-family:ui-monospace,Consolas,monospace; font-size:17px; font-weight:700; color:var(--text); }
+    .btn { text-decoration:none; background:var(--amber); color:#111; font-weight:700; font-size:12.5px; padding:8px 13px; border-radius:4px; }
+    .btn.alt { background:transparent; color:var(--teal); border:1px solid var(--teal); }
+    .services { margin-top:32px; padding:22px; background:var(--card); border:1px solid var(--line); border-radius:6px; }
+    ul { margin:10px 0 0 18px; color:var(--muted); font-size:13.5px; }
+    li { margin-bottom:6px; }
+    footer { margin-top:32px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="eyebrow">Engineering Workshop &amp; Production Utilities</div>
-      <h1>Practical Costing Tools, BOM Automation &amp; Technical Specs</h1>
-      <p class="lead">Built for small hardware teams, 3D print farms, and industrial contractors who need accurate unit economics, clean procurement BOMs, and audit-ready handover documentation.</p>
+      <div>
+        <div class="eyebrow" data-i18n="eye">Engineering Workshop &amp; Interactive Calculators</div>
+        <h1 data-i18n="h1">Energy Backup, Solar, Cable Sizing, BOM &amp; 3D Print Tools</h1>
+        <p class="lead" data-i18n="lead">Free interactive engineering calculators with beginner-friendly parameter explanations, plus commercial kits for homeowners, solar installers, 3D print farms, and hardware teams.</p>
+      </div>
+      <div class="pill">
+        <button id="langEn" class="active">EN</button>
+        <button id="langUa">UA</button>
+      </div>
     </header>
 
+    <div class="sec-h" data-i18n="secCalc">Interactive Online Calculators (Free to Use · UA / EN)</div>
     <section class="grid">
-      <article class="card">
+      <article class="card" data-slug="energy-designer">
         <div>
-          <div class="tag">Web App + Python CLI</div>
-          <h2>3D Printing Cost &amp; Quote Calculator</h2>
-          <p>Calculates material purge waste, printer power draw, hourly machine depreciation, scrap buffer, labor, batch discounts, and printable client quotes in USD, EUR, or UAH.</p>
+          <div class="tag">Backup Power + Solar · SVG Scheme + BOM</div>
+          <h2 data-i18n="c1t">Home / Apartment Energy Independence Designer</h2>
+          <p data-i18n="c1d">Sizes inverter continuous &amp; motor surge loads, LiFePO4 battery bank, blackout recharge Amps, dynamic single-line wiring diagram, optional CCTV/server/custom loads, and 3-tier parts BOM.</p>
         </div>
-        <div class="meta">
-          <span class="price">$19</span>
-          <a class="btn alt" href="./calculator/">Live Demo</a>
+        <div>
+          <div class="rate-row"></div>
+          <div class="meta">
+            <span class="price" data-i18n="free">Free Tool</span>
+            <a class="btn alt" href="./energy-designer/" data-i18n="open">Open Calculator</a>
+          </div>
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" data-slug="cable-sizing">
         <div>
-          <div class="tag">Hardware Procurement Tool</div>
-          <h2>Electronics &amp; Mechanical BOM Estimator</h2>
-          <p>Consolidates KiCad, EasyEDA, and CAD CSV part lists into grouped procurement sheets with 1/10/100-unit landed cost curves, assembly estimates, and lead-time risk flags.</p>
+          <div class="tag">DC 12/24/48V + AC 120/230/400V · Metric &amp; AWG</div>
+          <h2 data-i18n="c2t">Cable Cross-Section, Voltage Drop &amp; Breaker Sizing</h2>
+          <p data-i18n="c2d">Switch between Metric (mm², meters) and Imperial (AWG, feet). Checks IEC/NEC thermal ampacity and voltage drop simultaneously and recommends exact DC/AC breakers.</p>
         </div>
-        <div class="meta">
-          <span class="price">$29</span>
-          <a class="btn" href="https://send.monobank.ua/jar/3c7BCcbRrv" target="_blank" rel="noopener">Order Kit</a>
+        <div>
+          <div class="rate-row"></div>
+          <div class="meta">
+            <span class="price" data-i18n="free">Free Tool</span>
+            <a class="btn alt" href="./cable-sizing/" data-i18n="open">Open Calculator</a>
+          </div>
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" data-slug="solar-roi">
         <div>
-          <div class="tag">EN / UA Documentation Kit</div>
-          <h2>Engineering Spec &amp; QA Handover Pack</h2>
-          <p>Ready-to-use Hardware/Software Engineering Specification, Production Commissioning Checklist, and Bilingual Client Operations Manual formatted for immediate client sign-off.</p>
+          <div class="tag">12-Month Seasonal Curve + 10-Year Cashflow</div>
+          <h2 data-i18n="c3t">Solar PV &amp; Dual-Zone Day/Night Tariff ROI</h2>
+          <p data-i18n="c3d">Calculates realistic winter vs summer generation, night-tariff water heater/heat-pump shifting savings, payback period, and 10-year cumulative profit.</p>
         </div>
-        <div class="meta">
-          <span class="price">$24</span>
-          <a class="btn" href="https://send.monobank.ua/jar/3c7BCcbRrv" target="_blank" rel="noopener">Order Kit</a>
+        <div>
+          <div class="rate-row"></div>
+          <div class="meta">
+            <span class="price" data-i18n="free">Free Tool</span>
+            <a class="btn alt" href="./solar-roi/" data-i18n="open">Open Calculator</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-slug="3d-print-calculator">
+        <div>
+          <div class="tag">Web App + Python CLI · USD / EUR / UAH</div>
+          <h2 data-i18n="c4t">3D Printing Cost &amp; Client Quote Calculator</h2>
+          <p data-i18n="c4d">Models filament purge waste, printer electricity draw, hourly machine depreciation, scrap buffer, labor, batch discounts, and printable client quotes.</p>
+        </div>
+        <div>
+          <div class="rate-row"></div>
+          <div class="meta">
+            <span class="price">$19 / Free Web</span>
+            <a class="btn alt" href="./calculator/" data-i18n="open">Open Calculator</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="sec-h" data-i18n="secKits">Engineering Kits &amp; Procurement Utilities</div>
+    <section class="grid">
+      <article class="card" data-slug="electronics-bom-generator">
+        <div>
+          <div class="tag">Hardware Procurement CLI (Python)</div>
+          <h2 data-i18n="c5t">Electronics &amp; Mechanical BOM Cost Estimator</h2>
+          <p data-i18n="c5d">Consolidates KiCad, EasyEDA, and CAD CSV part lists into grouped sheets with 1/10/100-unit landed build curves, assembly estimates, and lead-time risk flags.</p>
+        </div>
+        <div>
+          <div class="rate-row"></div>
+          <div class="meta">
+            <span class="price">$29</span>
+            <a class="btn" href="https://send.monobank.ua/jar/3c7BCcbRrv" target="_blank" rel="noopener" data-i18n="order">Order / Support</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" data-slug="engineering-tech-doc-kit">
+        <div>
+          <div class="tag">EN / UA Templates (Markdown / PDF)</div>
+          <h2 data-i18n="c6t">Engineering Spec &amp; QA Handover Pack</h2>
+          <p data-i18n="c6d">Production-ready Hardware/Software Technical Specification, Commissioning Checklist, and Bilingual Client Operations Manual formatted for immediate client sign-off.</p>
+        </div>
+        <div>
+          <div class="rate-row"></div>
+          <div class="meta">
+            <span class="price">$24</span>
+            <a class="btn" href="https://send.monobank.ua/jar/3c7BCcbRrv" target="_blank" rel="noopener" data-i18n="order">Order / Support</a>
+          </div>
         </div>
       </article>
     </section>
 
     <section class="services">
-      <div class="eyebrow">Custom Engineering Services (Remote Worldwide)</div>
-      <h2>Direct Fixed-Price Packages</h2>
+      <div class="eyebrow" data-i18n="srvEye">Custom Engineering Services (Remote Worldwide)</div>
+      <h2 data-i18n="srvH">Fixed-Price Custom Projects</h2>
       <ul>
-        <li><strong>Custom Python Automation &amp; Telegram Alert Systems ($45-$150):</strong> Inverter/meter telemetry, inventory monitoring, automated Excel/PDF reporting.</li>
-        <li><strong>PCB &amp; Hardware BOM Audit ($35-$90):</strong> Part consolidation, alternate sourcing for long-lead ICs, and unit cost optimization for 10-500 unit runs.</li>
-        <li><strong>Short-Form Video Analytics &amp; Multi-Language Subtitles ($30-$70):</strong> Competitor engagement spreadsheets and frame-accurate .srt subtitle packs.</li>
+        <li data-i18n="s1">Custom Backup Power / Solar System Design &amp; Telegram Blackout Alert Bots ($45-$150)</li>
+        <li data-i18n="s2">Custom Branded Calculators (3D Print, Solar, Electrical) embedded into your website ($50-$180)</li>
+        <li data-i18n="s3">PCB &amp; Hardware BOM Consolidation, Alternate Sourcing &amp; Technical Documentation ($35-$120)</li>
       </ul>
     </section>
 
     <footer>
-      <span>Deliverables tested on Linux/Windows. Zero recurring SaaS fees.</span>
-      <span>Direct settlement: USD / EUR / UAH</span>
+      <span>Zero tracking. Works offline in any browser.</span>
+      <span>Settlement: USD / EUR / UAH</span>
     </footer>
   </div>
+
+  <script>
+    const I18N = {
+      en: {
+        eye: "Engineering Workshop & Interactive Calculators",
+        h1: "Energy Backup, Solar, Cable Sizing, BOM & 3D Print Tools",
+        lead: "Free interactive engineering calculators with plain-language parameter explanations, plus commercial kits for homeowners, solar installers, 3D print farms, and hardware teams.",
+        secCalc: "Interactive Online Calculators (Free to Use · UA / EN)",
+        c1t: "Home / Apartment Energy Independence Designer",
+        c1d: "Sizes inverter continuous & motor surge loads, LiFePO4 battery bank, blackout recharge Amps, dynamic single-line wiring diagram, optional CCTV/server/custom loads, and 3-tier parts BOM.",
+        c2t: "Cable Cross-Section, Voltage Drop & Breaker Sizing",
+        c2d: "Switch between Metric (mm², meters) and Imperial (AWG, feet). Checks thermal ampacity and voltage drop simultaneously and recommends exact DC/AC breakers.",
+        c3t: "Solar PV & Dual-Zone Day/Night Tariff ROI",
+        c3d: "Calculates realistic winter vs summer generation, night-tariff water heater/heat-pump shifting savings, payback period, and 10-year cumulative profit.",
+        c4t: "3D Printing Cost & Client Quote Calculator",
+        c4d: "Models filament purge waste, printer electricity draw, hourly machine depreciation, scrap buffer, labor, batch discounts, and printable client quotes.",
+        secKits: "Engineering Kits & Procurement Utilities",
+        c5t: "Electronics & Mechanical BOM Cost Estimator",
+        c5d: "Consolidates KiCad, EasyEDA, and CAD CSV part lists into grouped sheets with 1/10/100-unit landed build curves, assembly estimates, and lead-time risk flags.",
+        c6t: "Engineering Spec & QA Handover Pack",
+        c6d: "Production-ready Hardware/Software Technical Specification, Commissioning Checklist, and Bilingual Client Operations Manual formatted for immediate client sign-off.",
+        free: "Free Tool", open: "Open Calculator", order: "Order / Support",
+        srvEye: "Custom Engineering Services (Remote Worldwide)", srvH: "Fixed-Price Custom Projects",
+        s1: "Custom Backup Power / Solar System Design & Telegram Blackout Alert Bots ($45-$150)",
+        s2: "Custom Branded Calculators (3D Print, Solar, Electrical) embedded into your website ($50-$180)",
+        s3: "PCB & Hardware BOM Consolidation, Alternate Sourcing & Technical Documentation ($35-$120)"
+      },
+      uk: {
+        eye: "Інженерна майстерня та інтерактивні калькулятори",
+        h1: "Калькулятори енергонезалежності, СЕС, кабелю, BOM і 3D-друку",
+        lead: "Безкоштовні інтерактивні калькулятори з простими підказками до кожного поля + професійні набори для власників житла, інсталяторів СЕС, 3D-ферм і інженерів.",
+        secCalc: "Інтерактивні онлайн-калькулятори (UA / EN)",
+        c1t: "Проєктувальник енергонезалежності квартири / будинку",
+        c1d: "Розрахунок інвертора з пусковими струмами, АКБ LiFePO4, струму зарядки між блекаутами, жива SVG-схема, опціональні камери/сервери/свої прилади та 3 бюджети BOM.",
+        c2t: "Калькулятор перерізу кабелю, ΔU та автоматів",
+        c2d: "Підтримка метричної (mm², м) та імперської (AWG, ft) систем. Одночасна перевірка нагріву й падіння напруги + підбір автоматів DC/AC.",
+        c3t: "Окупність СЕС + двозонний тариф День/Ніч",
+        c3d: "Реальний графік генерації на 12 місяців (літо vs зима), економія нічного бойлера/ТН (2.16 ₴), точка окупності та 10-річний кешфлоу.",
+        c4t: "Калькулятор вартості 3D-друку",
+        c4d: "Розрахунок філаменту, світла, амортизації принтера, браку, праці, гуртових знижок і готової комерційної пропозиції в CSV/PDF.",
+        secKits: "Інженерні утиліти та комплекти документації",
+        c5t: "BOM-генератор та оцінка вартості партії (CSV/Excel)",
+        c5d: "Консолідація переліків KiCad/EasyEDA/CAD, собівартість на 1/10/100 шт. і прапорці ризиків строків поставки.",
+        c6t: "Комплект технічної документації та приймання (EN/UA)",
+        c6d: "Готові інженерна специфікація, чеклист QA/пусконаладки та інструкція експлуатації для передачі замовнику.",
+        free: "Безкоштовно", open: "Відкрити", order: "Замовити / Підтримати",
+        srvEye: "Індивідуальні інженерні послуги (UA та світ)", srvH: "Проєкти під ключ за фіксованою ціною",
+        s1: "Індивідуальний проєкт резервного живлення / СЕС + Telegram-бот сповіщень про світло ($45-$150)",
+        s2: "Брендований калькулятор (СЕС, електрика, 3D-друк) для вбудовування на ваш сайт ($50-$180)",
+        s3: "Аудит PCB/BOM, підбір аналогів комплектуючих і технічна документація ($35-$120)"
+      }
+    };
+
+    function initCardRatings() {
+      document.querySelectorAll(".card[data-slug]").forEach((card) => {
+        const slug = card.getAttribute("data-slug");
+        const key = "tc_rating_" + slug;
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) {}
+        let val = Number(saved.rating) || 0;
+        const row = card.querySelector(".rate-row");
+        const draw = () => {
+          const en = document.documentElement.lang === "en";
+          row.innerHTML = [1,2,3,4,5].map((n) => `<button type="button" class="r-star ${n <= val ? "on" : ""}" data-n="${n}">&#9733;</button>`).join("")
+            + `<span class="r-val">${val > 0 ? `${val}/5` : (en ? "Rate" : "Оцінити")}</span>`;
+          row.querySelectorAll(".r-star").forEach((b) => {
+            b.onclick = () => {
+              val = Number(b.dataset.n);
+              try { localStorage.setItem(key, JSON.stringify({ rating: val, ts: Date.now() })); } catch (_) {}
+              draw();
+            };
+          });
+        };
+        draw();
+        card._redrawRate = draw;
+      });
+    }
+
+    function setLang(l) {
+      document.documentElement.lang = l;
+      document.getElementById("langEn").classList.toggle("active", l === "en");
+      document.getElementById("langUa").classList.toggle("active", l === "uk");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.getAttribute("data-i18n");
+        if (I18N[l][k]) el.textContent = I18N[l][k];
+      });
+      document.querySelectorAll(".card[data-slug]").forEach((c) => c._redrawRate && c._redrawRate());
+    }
+
+    document.getElementById("langEn").onclick = () => setLang("en");
+    document.getElementById("langUa").onclick = () => setLang("uk");
+    initCardRatings();
+  </script>
+  <script src="./shared/feedback.js" data-tool="storefront" data-title="TechCraft Engineering Tools Catalog"></script>
 </body>
 </html>
