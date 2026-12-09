@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор перерізу кабелю, падіння напруги та автоматів (DC / AC)</title>
+  <style>
+    :root { --bg:#0e1318; --surf:#151c23; --line:#283442; --text:#eef3f8; --muted:#93a5b8; --amber:#e67e22; --teal:#1abc9c; --red:#e74c3c; --mono:ui-monospace,'Cascadia Mono',Consolas,monospace; --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.5; padding:24px 16px 56px; }
+    .wrap { max-width:1080px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px; flex-wrap:wrap; }
+    h1 { font-size:22px; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .top-ctl { display:flex; gap:8px; flex-wrap:wrap; }
+    .pill { display:inline-flex; border:1px solid var(--line); border-radius:5px; overflow:hidden; }
+    .pill button { background:var(--surf); color:var(--muted); border:none; padding:7px 11px; font-weight:700; font-size:12px; cursor:pointer; }
+    .pill button.active { background:var(--amber); color:#111; }
+    .grid { display:grid; grid-template-columns:1.15fr 1fr; gap:18px; }
+    @media (max-width:840px) { .grid { grid-template-columns:1fr; } }
+    .panel { background:var(--surf); border:1px solid var(--line); border-radius:6px; padding:18px; }
+    .panel h2 { font-size:12px; text-transform:uppercase; letter-spacing:0.09em; color:var(--amber); margin-bottom:14px; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:540px) { .fields { grid-template-columns:1fr; } }
+    .fld { display:flex; flex-direction:column; gap:4px; }
+    .fld-head { display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:12px; color:var(--text); font-weight:600; }
+    .info-btn { width:18px; height:18px; border-radius:50%; border:1px solid #3c5064; background:#101922; color:var(--teal); font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0; line-height:1; }
+    .info-pop { display:none; background:#0b1620; border-left:2px solid var(--teal); padding:7px 9px; border-radius:3px; font-size:11.5px; color:#cde2f0; margin-top:3px; line-height:1.45; }
+    .info-pop.open { display:block; }
+    input, select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:4px; padding:8px 10px; font-family:var(--mono); font-size:13px; width:100%; }
+    input:focus, select:focus { outline:none; border-color:var(--teal); }
+    .badge-status { padding:10px 12px; border-radius:5px; font-size:13px; font-weight:700; margin-bottom:14px; border:1px solid var(--teal); background:rgba(26,188,156,0.12); color:#b8fff0; }
+    .badge-status.warn { border-color:var(--amber); background:rgba(230,126,34,0.15); color:#ffe0be; }
+    .badge-status.danger { border-color:var(--red); background:rgba(231,76,60,0.18); color:#ffd2cd; }
+    .hero-box { background:#102027; border:1px solid var(--teal); border-radius:6px; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+    .hero-k { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .hero-v { font-family:var(--mono); font-size:24px; font-weight:700; color:var(--teal); margin-top:2px; }
+    .hero-sub { font-family:var(--mono); font-size:11px; color:var(--muted); margin-top:2px; }
+    .row { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px; }
+    .row span:last-child { font-family:var(--mono); font-weight:600; }
+    .actions { display:flex; gap:10px; margin-top:16px; }
+    button.act { flex:1; padding:10px; border-radius:4px; border:1px solid var(--line); background:#1d2732; color:var(--text); font-weight:700; font-size:13px; cursor:pointer; }
+    button.act.primary { background:var(--amber); border-color:var(--amber); color:#111; }
+    .ref-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; }
+    .ref-table th, .ref-table td { padding:6px 8px; border-bottom:1px solid rgba(255,255,255,0.06); font-family:var(--mono); text-align:right; }
+    .ref-table th:first-child, .ref-table td:first-child { text-align:left; }
+    .ref-table tr.picked { background:rgba(26,188,156,0.16); color:#fff; font-weight:700; }
+    @media print { .top-ctl, .actions, .info-btn { display:none; } body { background:#fff; color:#111; } .panel, .hero-box { background:#fff; border-color:#bbb; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">Калькулятор перерізу кабелю, падіння напруги та автоматів</h1>
+      <p class="sub" data-i18n="sub">Натисни ⓘ біля будь-якого поля для простого пояснення. Підтримує метричну (mm², м) та імперську (AWG, ft) системи.</p>
+    </div>
+    <div class="top-ctl">
+      <div class="pill">
+        <button id="unitMetric" class="active">Metric (mm² / m)</button>
+        <button id="unitImperial">Imperial (AWG / ft)</button>
+      </div>
+      <div class="pill">
+        <button id="langUa" class="active">UA</button>
+        <button id="langEn">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2 data-i18n="pIn">Параметри лінії</h2>
+      <div class="fields">
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="sys">Тип мережі / напруга</span><button type="button" class="info-btn" data-tip="tipSys">i</button></div>
+          <select id="sysType">
+            <option value="dc48" selected>DC 48V (АКБ / Інвертор)</option>
+            <option value="dc24">DC 24V (АКБ / Інвертор)</option>
+            <option value="dc12">DC 12V (АКБ / Авто / Кемпер)</option>
+            <option value="dcpv">DC PV Стрінг (400V панелі)</option>
+            <option value="ac1">AC 230V / 120V (1-фаза)</option>
+            <option value="ac3">AC 400V / 208V (3-фази)</option>
+          </select>
+          <div id="tipSys" class="info-pop" data-i18n="tipSys">Оберіть, яку лінію рахуєте: батарея-інвертор (DC 12/24/48V), сонячні панелі (DC PV) чи звичайна розеткова мережа (AC). Чим нижча напруга при тій самій потужності, тим більший струм і товстіший кабель.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="volt">Точна напруга (В)</span><button type="button" class="info-btn" data-tip="tipVolt">i</button></div>
+          <input id="voltage" type="number" min="6" max="1000" step="1" value="48">
+          <div id="tipVolt" class="info-pop" data-i18n="tipVolt">Робоча напруга лінії у Вольтах (наприклад 48В для LiFePO4, 230В для України/Європи, 120В для США). Більша напруга зменшує струм і дозволяє тонший кабель.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="power">Потужність навантаження (Вт)</span><button type="button" class="info-btn" data-tip="tipPow">i</button></div>
+          <input id="powerW" type="number" min="10" step="50" value="4800">
+          <div id="tipPow" class="info-pop" data-i18n="tipPow">Максимальна потужність приладів або інвертора на цій лінії у Ватах (1 кВт = 1000 Вт). Прямо збільшує струм і необхідний переріз кабелю.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span id="lenLabel" data-i18n="lenM">Довжина лінії в один бік (м)</span><button type="button" class="info-btn" data-tip="tipLen">i</button></div>
+          <input id="lengthVal" type="number" min="0.5" max="1500" step="0.5" value="2.5">
+          <div id="tipLen" class="info-pop" data-i18n="tipLen">Відстань кабелю від джерела до приладу в ОДИН бік (зворотний дріт калькулятор враховує автоматично). Чим довша лінія, тим більше падає напруга і товстішим має бути кабель.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="mat">Матеріал жили</span><button type="button" class="info-btn" data-tip="tipMat">i</button></div>
+          <select id="material">
+            <option value="cu" selected>Мідь / Copper (ρ=0.0175)</option>
+            <option value="al">Алюміній / Aluminum (ρ=0.0282)</option>
+          </select>
+          <div id="tipMat" class="info-pop" data-i18n="tipMat">Мідь проводить струм краще й гріється менше. Алюміній дешевший для довгих вуличних вводів, але потребує більшого перерізу (на 1–2 кроки товстіше) і не підходить для клем АКБ.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="drop">Макс. падіння напруги (%)</span><button type="button" class="info-btn" data-tip="tipDrop">i</button></div>
+          <select id="maxDrop">
+            <option value="1.5">1.5% (АКБ 48V/24V рекомендовано)</option>
+            <option value="2.0" selected>2.0% (СЕС / АКБ стандарт)</option>
+            <option value="3.0">3.0% (Освітлення / лінії AC)</option>
+            <option value="5.0">5.0% (Граничний AC допуск)</option>
+          </select>
+          <div id="tipDrop" class="info-pop" data-i18n="tipDrop">Яку частку напруги дозволено втратити по дорозі на нагрів кабелю. Для батарей 12–48В тримайте ≤2%, інакше інвертор вимикатиметься завчасно через просадку напруги.</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="inst">Спосіб прокладання</span><button type="button" class="info-btn" data-tip="tipInst">i</button></div>
+          <select id="install">
+            <option value="1.0" selected>Відкрито / лоток (100%)</option>
+            <option value="0.82">У гофрі / трубі в стіні (×0.82)</option>
+            <option value="0.72">У пучку / утеплювачі (×0.72)</option>
+          </select>
+          <div id="tipInst" class="info-pop" data-i18n="tipInst">У стіні, гофрі чи утеплювачі кабель охолоджується гірше, тому його безпечний струм знижується на 18–28%. Якщо сумніваєтесь — обирайте «У гофрі».</div>
+        </div>
+
+        <div class="fld">
+          <div class="fld-head"><span data-i18n="pf">Cos φ (тільки для AC)</span><button type="button" class="info-btn" data-tip="tipPf">i</button></div>
+          <input id="pf" type="number" min="0.6" max="1" step="0.05" value="0.95">
+          <div id="tipPf" class="info-pop" data-i18n="tipPf">Коефіцієнт потужності для змінного струму (для DC не впливає). Нагрівачі/лампи = 1.0, звичайна побутова техніка = 0.95, електродвигуни/насоси = 0.80–0.85. Менше значення = більший струм.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 data-i18n="pOut">Результат і захист</h2>
+      <div id="statusBox" class="badge-status">OK</div>
+      <div class="hero-box">
+        <div>
+          <div class="hero-k" data-i18n="hCross">Рекомендований переріз</div>
+          <div id="outPrimary" class="hero-v">--</div>
+          <div id="outAlt" class="hero-sub">--</div>
+        </div>
+        <div>
+          <div class="hero-k" data-i18n="hBrk">Автомат / Запобіжник</div>
+          <div id="outBrk" class="hero-v">-- A</div>
+          <div id="outBrkSub" class="hero-sub">Захист кабелю</div>
+        </div>
+      </div>
+
+      <div class="row"><span data-i18n="rCur">Розрахунковий струм (I)</span><span id="outI">--</span></div>
+      <div class="row"><span data-i18n="rAmp">Допустимий струм кабелю (Imax)</span><span id="outAmp">--</span></div>
+      <div class="row"><span data-i18n="rDrop">Фактичне падіння напруги (ΔU)</span><span id="outDrop">--</span></div>
+      <div class="row"><span data-i18n="rLoss">Теплові втрати в кабелі</span><span id="outLoss">--</span></div>
+      <div class="row"><span data-i18n="rLim">Обмежуючий фактор</span><span id="outReason">--</span></div>
+
+      <div class="actions">
+        <button id="csvBtn" class="act" data-i18n="csv">Експорт CSV</button>
+        <button id="printBtn" class="act primary" data-i18n="pdf">Друк / PDF</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" style="margin-top:18px;">
+    <h2 id="tblHead" data-i18n="tblTitle">Порівняння сусідніх стандартних перерізів</h2>
+    <table class="ref-table">
+      <thead><tr><th id="thGauge">Переріз</th><th>Imax (A)</th><th>ΔU (V)</th><th>ΔU (%)</th><th>Втрати (W)</th><th>Статус</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+const METRIC_GAUGES = [
+  { label: "1.5 mm²", alt: "~16 AWG", mm2: 1.5, cuA: 18 },
+  { label: "2.5 mm²", alt: "~14 AWG", mm2: 2.5, cuA: 25 },
+  { label: "4 mm²", alt: "~12 AWG", mm2: 4, cuA: 34 },
+  { label: "6 mm²", alt: "~10 AWG", mm2: 6, cuA: 44 },
+  { label: "10 mm²", alt: "~8 AWG", mm2: 10, cuA: 61 },
+  { label: "16 mm²", alt: "~6 AWG", mm2: 16, cuA: 82 },
+  { label: "25 mm²", alt: "~4 AWG", mm2: 25, cuA: 108 },
+  { label: "35 mm²", alt: "~2 AWG", mm2: 35, cuA: 135 },
+  { label: "50 mm²", alt: "~1/0 AWG", mm2: 50, cuA: 168 },
+  { label: "70 mm²", alt: "~2/0 AWG", mm2: 70, cuA: 207 },
+  { label: "95 mm²", alt: "~3/0 AWG", mm2: 95, cuA: 250 },
+  { label: "120 mm²", alt: "~4/0 AWG", mm2: 120, cuA: 292 },
+  { label: "150 mm²", alt: "300 kcmil", mm2: 150, cuA: 335 }
+];
+
+const IMPERIAL_GAUGES = [
+  { label: "16 AWG", alt: "1.31 mm²", mm2: 1.31, cuA: 16 },
+  { label: "14 AWG", alt: "2.08 mm²", mm2: 2.08, cuA: 22 },
+  { label: "12 AWG", alt: "3.31 mm²", mm2: 3.31, cuA: 29 },
+  { label: "10 AWG", alt: "5.26 mm²", mm2: 5.26, cuA: 40 },
+  { label: "8 AWG", alt: "8.37 mm²", mm2: 8.37, cuA: 55 },
+  { label: "6 AWG", alt: "13.3 mm²", mm2: 13.3, cuA: 75 },
+  { label: "4 AWG", alt: "21.2 mm²", mm2: 21.2, cuA: 95 },
+  { label: "2 AWG", alt: "33.6 mm²", mm2: 33.6, cuA: 130 },
+  { label: "1 AWG", alt: "42.4 mm²", mm2: 42.4, cuA: 150 },
+  { label: "1/0 AWG", alt: "53.5 mm²", mm2: 53.5, cuA: 170 },
+  { label: "2/0 AWG", alt: "67.4 mm²", mm2: 67.4, cuA: 195 },
+  { label: "3/0 AWG", alt: "85.0 mm²", mm2: 85.0, cuA: 225 },
+  { label: "4/0 AWG", alt: "107.2 mm²", mm2: 107.2, cuA: 260 }
+];
+
+const BREAKERS = [6, 10, 15, 16, 20, 25, 30, 32, 40, 50, 60, 63, 80, 100, 125, 150, 160, 200, 250, 300];
+
+const I18N = {
+  uk: {
+    title: "Калькулятор перерізу кабелю, падіння напруги та автоматів",
+    sub: "Натисни ⓘ біля будь-якого поля для простого пояснення. Підтримує метричну (mm², м) та імперську (AWG, ft) системи.",
+    pIn: "Параметри лінії", sys: "Тип мережі / напруга", volt: "Точна напруга (В)", power: "Потужність навантаження (Вт)",
+    lenM: "Довжина лінії в один бік (м)", lenFt: "Довжина лінії в один бік (фути, ft)", mat: "Матеріал жили", drop: "Макс. падіння напруги (%)", inst: "Спосіб прокладання", pf: "Cos φ (тільки для AC)",
+    tipSys: "Оберіть, яку лінію рахуєте: батарея-інвертор (DC 12/24/48V), сонячні панелі (DC PV) чи звичайна розеткова мережа (AC). Чим нижча напруга при тій самій потужності, тим більший струм і товстіший кабель.",
+    tipVolt: "Робоча напруга лінії у Вольтах (48В для LiFePO4, 230В для України/Європи, 120В для США). Більша напруга зменшує струм і дозволяє тонший кабель.",
+    tipPow: "Максимальна потужність приладів або інвертора на цій лінії у Ватах (1 кВт = 1000 Вт). Прямо збільшує струм і необхідний переріз кабелю.",
+    tipLen: "Відстань кабелю від джерела до приладу в ОДИН бік (зворотний дріт калькулятор враховує сам). Чим довша лінія, тим більше падіння напруги.",
+    tipMat: "Мідь проводить струм краще й гріється менше. Алюміній дешевший для довгих вуличних вводів, але потребує більшого перерізу і не підходить для клем АКБ.",
+    tipDrop: "Яку частку напруги дозволено втратити на опір кабелю. Для батарей 12–48В тримайте ≤2%, інакше інвертор вимикатиметься завчасно через просадку.",
+    tipInst: "У стіні, гофрі чи утеплювачі кабель гірше охолоджується, тому безпечний струм нижчий на 18–28%. Якщо сумніваєтесь — обирайте «У гофрі».",
+    tipPf: "Коефіцієнт потужності для AC (для DC ігнорується). Нагрівачі = 1.0, побутова техніка = 0.95, насоси/мотори = 0.80–0.85.",
+    pOut: "Результат і захист", hCross: "Рекомендований переріз", hBrk: "Автомат / Запобіжник",
+    rCur: "Розрахунковий струм (I)", rAmp: "Допустимий струм кабелю (Imax)", rDrop: "Фактичне падіння напруги (ΔU)",
+    rLoss: "Теплові втрати в кабелі", rLim: "Обмежуючий фактор", csv: "Експорт CSV", pdf: "Друк / PDF",
+    tblTitle: "Порівняння сусідніх стандартних перерізів"
+  },
+  en: {
+    title: "Cable Cross-Section, Voltage Drop & Breaker Calculator (DC / AC)",
+    sub: "Click ⓘ next to any field for a plain-English explanation. Supports both Metric (mm², meters) and Imperial (AWG, feet) standards.",
+    pIn: "Circuit Parameters", sys: "System Type", volt: "Nominal Voltage (V)", power: "Load Power (Watts)",
+    lenM: "One-Way Cable Length (meters)", lenFt: "One-Way Cable Length (feet)", mat: "Conductor Material", drop: "Max Voltage Drop (%)", inst: "Installation Method", pf: "Power Factor cos φ (AC)",
+    tipSys: "Choose what you are wiring: battery-to-inverter (DC 12/24/48V), rooftop solar strings (DC PV), or household AC circuits. Lower voltage means higher current and thicker wire.",
+    tipVolt: "Operating voltage in Volts (e.g., 48V LiFePO4, 120V/240V North America, 230V/400V Europe). Higher voltage cuts current and reduces wire size.",
+    tipPow: "Maximum power of your inverter or load in Watts (1 kW = 1,000 W). Directly increases current and required wire gauge.",
+    tipLen: "One-way wire distance from power source to load (the return conductor is automatically included). Longer runs increase voltage drop and require thicker cable.",
+    tipMat: "Copper carries more current with less heat. Aluminum is cheaper for long outdoor feeders, requires 1-2 sizes larger gauge, and should not be used on battery terminals.",
+    tipDrop: "Maximum percentage of voltage allowed to be lost along the wire. Keep 12-48V battery runs <=2% so the inverter does not trip early on low voltage.",
+    tipInst: "Wires inside conduit, walls, or insulation cool more slowly, reducing safe current capacity by 18-28%. When unsure, select conduit.",
+    tipPf: "AC power factor (ignored for DC). Heaters = 1.0, general household loads = 0.95, motors/pumps = 0.80-0.85. Lower power factor increases current.",
+    pOut: "Sizing & Protection", hCross: "Recommended Wire Size", hBrk: "Breaker / Fuse",
+    rCur: "Design Current (I)", rAmp: "Safe Cable Ampacity (Imax)", rDrop: "Actual Voltage Drop (ΔU)",
+    rLoss: "Cable Power Loss", rLim: "Governing Constraint", csv: "Export CSV", pdf: "Print / PDF",
+    tblTitle: "Nearby Standard Wire Sizes Comparison"
+  }
+};
+
+let lang = "uk";
+let unitSys = "metric";
+let lastResult = null;
+const $ = (id) => document.getElementById(id);
+
+function setUnitSys(u) {
+  if (unitSys === u) return;
+  const curLen = +$("lengthVal").value || 2.5;
+  $("lengthVal").value = u === "imperial" ? +(curLen * 3.28084).toFixed(1) : +(curLen / 3.28084).toFixed(1);
+  unitSys = u;
+  $("unitMetric").classList.toggle("active", u === "metric");
+  $("unitImperial").classList.toggle("active", u === "imperial");
+  $("lenLabel").textContent = u === "metric" ? I18N[lang].lenM : I18N[lang].lenFt;
+  $("thGauge").textContent = u === "metric" ? (lang === "uk" ? "Переріз (mm²)" : "Size (mm²)") : "Wire Gauge (AWG)";
+  recalc();
+}
+
+function presetVolt() {
+  const isImp = unitSys === "imperial";
+  const map = { dc48: 48, dc24: 24, dc12: 12, dcpv: 400, ac1: isImp ? 120 : 230, ac3: isImp ? 208 : 400 };
+  $("voltage").value = map[$("sysType").value] || 48;
+  recalc();
+}
+
+function recalc() {
+  const sys = $("sysType").value;
+  const V = Math.max(6, +$("voltage").value || 48);
+  const P = Math.max(10, +$("powerW").value || 1000);
+  const rawLen = Math.max(0.5, +$("lengthVal").value || 2.5);
+  const L_m = unitSys === "imperial" ? rawLen * 0.3048 : rawLen;
+  const mat = $("material").value;
+  const maxDropPct = Math.max(0.5, +$("maxDrop").value || 2.0);
+  const kInst = +$("install").value || 1.0;
+  const pf = sys.startsWith("dc") ? 1.0 : Math.max(0.6, Math.min(1, +$("pf").value || 0.95));
+
+  const rho = mat === "cu" ? 0.0175 : 0.0282;
+  const ampMult = mat === "cu" ? kInst : kInst * 0.78;
+  const is3ph = sys === "ac3";
+
+  const I = is3ph ? P / (Math.sqrt(3) * V * pf) : P / (V * pf);
+  const loopFactor = is3ph ? Math.sqrt(3) : 2.0;
+  const table = unitSys === "imperial" ? IMPERIAL_GAUGES : METRIC_GAUGES;
+
+  const evaluated = table.map((g) => {
+    const imax = Math.round(g.cuA * ampMult);
+    const dv = (loopFactor * L_m * I * rho) / g.mm2;
+    const pct = (dv / V) * 100;
+    const lossW = is3ph ? (3 * I * I * L_m * rho / g.mm2) : (2 * I * I * L_m * rho / g.mm2);
+    const okAmp = imax >= I * 1.15;
+    const okDrop = pct <= maxDropPct;
+    return { ...g, imax, dv, pct, lossW, ok: okAmp && okDrop, okAmp, okDrop };
+  });
+
+  const picked = evaluated.find((e) => e.ok) || evaluated[evaluated.length - 1];
+  const minByDrop = evaluated.find((e) => e.okDrop) || evaluated[evaluated.length - 1];
+  const minByAmp = evaluated.find((e) => e.okAmp) || evaluated[evaluated.length - 1];
+  const reason = minByDrop.mm2 > minByAmp.mm2
+    ? (lang === "uk" ? "Падіння напруги (ΔU)" : "Voltage Drop (ΔU)")
+    : (lang === "uk" ? "Тепловий струм (Imax)" : "Thermal Ampacity (Imax)");
+
+  const brkCandidates = BREAKERS.filter((b) => b >= I * 1.1 && b <= picked.imax);
+  const brk = brkCandidates[0] || BREAKERS.find((b) => b >= I * 1.15) || 300;
+  const brkType = sys.startsWith("dc") ? `DC ${brk}A` : (is3ph ? `3P ${brk}A` : `1P/2P ${brk}A`);
+
+  const sb = $("statusBox");
+  sb.className = "badge-status";
+  if (!picked.ok) {
+    sb.classList.add("danger");
+    sb.textContent = lang === "uk" ? "ПОПЕРЕДЖЕННЯ: Перевищено ліміт одного кабелю! Використовуйте 2 паралельні кабелі або вищу напругу." : "WARNING: Exceeds single wire limit! Use parallel conductors or higher voltage.";
+  } else if (mat === "al" && sys.startsWith("dc") && V <= 48) {
+    sb.classList.add("warn");
+    sb.textContent = lang === "uk" ? "УВАГА: Для клем АКБ 12/24/48V використовуйте тільки гнучку мідь." : "CAUTION: Use fine-stranded copper on 12/24/48V battery terminals.";
+  } else {
+    sb.textContent = lang === "uk" ? `БЕЗПЕЧНО: ${picked.label} проходить по нагріву й падінню напруги.` : `SAFE: ${picked.label} passes both ampacity and voltage drop limits.`;
+  }
+
+  $("outPrimary").textContent = picked.label;
+  $("outAlt").textContent = `≈ ${picked.alt}`;
+  $("outBrk").textContent = brkType;
+  $("outBrkSub").textContent = lang === "uk" ? `Номінал захисту ≤ ${picked.imax}A` : `Protects wire (<= ${picked.imax}A)`;
+  $("outI").textContent = `${I.toFixed(1)} A`;
+  $("outAmp").textContent = `${picked.imax} A`;
+  $("outDrop").textContent = `${picked.dv.toFixed(2)} V (${picked.pct.toFixed(2)}%)`;
+  $("outLoss").textContent = `${picked.lossW.toFixed(1)} W`;
+  $("outReason").textContent = reason;
+
+  const pIdx = evaluated.indexOf(picked);
+  const slice = evaluated.slice(Math.max(0, pIdx - 2), Math.min(evaluated.length, pIdx + 3));
+  $("cmpBody").innerHTML = slice.map((e) => `
+    <tr class="${e.label === picked.label ? "picked" : ""}">
+      <td>${e.label} (${e.alt})</td><td>${e.imax} A</td><td>${e.dv.toFixed(2)} V</td><td>${e.pct.toFixed(2)}%</td><td>${e.lossW.toFixed(1)} W</td>
+      <td>${e.ok ? "OK" : (!e.okAmp ? "OVERHEAT" : "HIGH ΔU")}</td>
+    </tr>`).join("");
+  lastResult = { unitSys, sys, V, P, rawLen, mat, I, picked, brkType };
+}
+
+function setLang(l) {
+  lang = l;
+  $("langUa").classList.toggle("active", l === "uk");
+  $("langEn").classList.toggle("active", l === "en");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const k = el.getAttribute("data-i18n"); if (I18N[l][k]) el.textContent = I18N[l][k]; });
+  $("lenLabel").textContent = unitSys === "metric" ? I18N[l].lenM : I18N[l].lenFt;
+  $("thGauge").textContent = unitSys === "metric" ? (l === "uk" ? "Переріз (mm²)" : "Size (mm²)") : "Wire Gauge (AWG)";
+  recalc();
+}
+
+document.querySelectorAll(".info-btn").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const target = $(btn.getAttribute("data-tip"));
+    if (target) target.classList.toggle("open");
+  });
+});
+
+$("unitMetric").onclick = () => setUnitSys("metric");
+$("unitImperial").onclick = () => setUnitSys("imperial");
+$("langUa").onclick = () => setLang("uk");
+$("langEn").onclick = () => setLang("en");
+$("sysType").addEventListener("change", presetVolt);
+["voltage", "powerW", "lengthVal", "material", "maxDrop", "install", "pf"].forEach((id) => $(id).addEventListener("input", recalc));
+$("printBtn").onclick = () => window.print();
+$("csvBtn").onclick = () => {
+  if (!lastResult) return;
+  const r = lastResult;
+  const csv = [
+    "Parameter,Value",
+    `Units,${r.unitSys}`, `System,${r.sys}`, `Voltage_V,${r.V}`, `Power_W,${r.P}`,
+    `Length_${r.unitSys === "imperial" ? "ft" : "m"},${r.rawLen}`, `Material,${r.mat}`,
+    `Current_A,${r.I.toFixed(1)}`, `Recommended,${r.picked.label}`, `Equivalent,${r.picked.alt}`,
+    `Ampacity_A,${r.picked.imax}`, `Voltage_Drop_V,${r.picked.dv.toFixed(2)}`, `Voltage_Drop_Pct,${r.picked.pct.toFixed(2)}`, `Power_Loss_W,${r.picked.lossW.toFixed(1)}`, `Protection,${r.brkType}`
+  ].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "cable_sizing_report.csv";
+  a.click();
+};
+recalc();
+</script>
+<script src="../shared/feedback.js" data-tool="cable-sizing" data-title="DC/AC Cable Cross-Section & Breaker Calculator"></script>
+</body>
+</html>
