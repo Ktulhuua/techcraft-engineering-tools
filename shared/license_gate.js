@@ -73,13 +73,13 @@
   function openModal() {
     const en = isEn();
     modalBg.querySelector("#tcMTitle").textContent = en
-      ? `Unlock Full Pro License (${priceUsd})`
-      : `Розблокувати повну Pro-ліцензію (${priceUsd})`;
-    modalBg.querySelector("#tcMDesc").textContent = en
-      ? "Pro License unlocks full hardware BOM models & prices, custom equipment, IEC/AWG comparison tables, CSV & PDF exports, and B2B website embedding (Domain-Locked)."
-      : "Pro-ліцензія відкриває повний підбір комплектуючих BOM і цін, додавання власного обладнання, таблиці порівняння, експорт CSV/PDF та B2B-вбудовування на ваш сайт із прив'язкою до домену.";
+      ? "Unlock Full Export & Commercial License"
+      : "Розблокувати повний звіт та ліцензію";
+    modalBg.querySelector("#tcMDesc").innerHTML = en
+      ? "<strong>€1</strong> — 1× PDF/CSV full report &amp; BOM export<br><strong>€10/mo</strong> — Unlimited Pro + Domain-Locked website embed<br><strong>€20</strong> — Lifetime source code for 1 calculator on your site<br><strong>€49</strong> — Complete Suite (all 4 calculators + BOM + Tech Docs)"
+      : "<strong>€1</strong> — 1 разове скачування PDF/CSV + повний BOM<br><strong>€10/міс</strong> — Оренда на місяць (усі 4 інструменти + віджет на сайт)<br><strong>€20</strong> — Код 1 калькулятора на ваш сайт назавжди<br><strong>€49</strong> — Повний пакет назавжди (4 калькулятори + BOM + Техдок)";
     modalBg.querySelector("#tcActBtn").textContent = en ? "Activate Key" : "Активувати ключ";
-    modalBg.querySelector("#tcBuyLink").textContent = en ? `Buy License (${priceUsd})` : `Купити (${priceUsd})`;
+    modalBg.querySelector("#tcBuyLink").textContent = en ? "Pay (€1 / €10 / €20)" : "Оплатити (€1 / €10 / €20)";
     modalBg.querySelector("#tcMErr").style.display = "none";
     modalBg.classList.add("open");
   }
@@ -91,7 +91,7 @@
     if (isPro) {
       bar.innerHTML = `<span>${en ? `PRO LICENSE ACTIVE (${activeKey.slice(0, 14)}...) — Full BOM, CSV & PDF unlocked.` : `PRO-ЛІЦЕНЗІЯ АКТИВНА (${activeKey.slice(0, 14)}...) — Повний BOM, CSV та PDF відкриті.`}</span>`;
     } else {
-      bar.innerHTML = `<span>${en ? `DEMO MODE (${toolSlug}) — Full BOM, custom gear & CSV/PDF export require a Pro / B2B License (${priceUsd}).` : `ДЕМО-РЕЖИМ — Повний BOM, власне обладнання та експорт CSV/PDF доступні за Pro / B2B ліцензією (${priceUsd}).`}</span><button type="button" class="tc-demo-btn" id="tcOpenPay">${en ? "Unlock Pro / Enter Key" : "Купити / Ввести ключ"}</button>`;
+      bar.innerHTML = `<span>${en ? "DEMO MODE — Full BOM & PDF/CSV export: €1 single pass · €10/mo rent · €20 lifetime site code." : "ДЕМО-РЕЖИМ — Повний BOM і PDF/CSV: €1 разово · €10/міс оренда · €20 код на сайт назавжди."}</span><button type="button" class="tc-demo-btn" id="tcOpenPay">${en ? "Unlock / Enter Key" : "Оплатити / Ввести ключ"}</button>`;
       const b = bar.querySelector("#tcOpenPay");
       if (b) b.onclick = openModal;
     }
