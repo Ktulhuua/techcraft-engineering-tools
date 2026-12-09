@@ -1,35 +1,28 @@
 # TechCraft Engineering Tools
 
-Practical, zero-dependency utilities and documentation templates for 3D print shops, small hardware teams, and industrial contractors.
+Practical, zero-dependency engineering calculators, procurement scripts, and documentation templates for homeowners, solar installers, 3D print shops, and hardware teams.
 
-**Live Interactive Storefront & 3D Print Cost Calculator:**  
+**Live Interactive Storefront (UA / EN):**  
 https://ktulhuua.github.io/techcraft-engineering-tools/
 
-## Included Tools & Kits
+## Interactive Online Calculators (Free to Use)
 
-### 1. 3D Printing Cost & Client Quote Calculator (`calculator/`)
-- Standalone browser app (`calculator/index.html`) + Python CLI (`calculator/calc_3d_print.py`)
-- Models filament purge/support waste, printer power draw (kWh), hourly machine depreciation, scrap buffer, labor, batch discounts (10+ / 50+ units), and multi-currency (`USD / EUR / UAH`)
-- One-click CSV export and print-ready client PDF quote
+1. **[Home / Apartment Energy Independence & Solar Backup Designer](https://ktulhuua.github.io/techcraft-engineering-tools/energy-designer/)**
+   - Apartment (1-phase) or House (1-phase / 3-phase + Solar PV), appliance picker with `×3` motor surge handling, optional CCTV/alarm/server/custom equipment adder, blackout recharge Amps check, dynamic single-line SVG wiring diagram, 3-tier BOM (Budget/Balanced/Pro), beginner `ⓘ` parameter guides, CSV & PDF export.
+2. **[DC / AC Cable Cross-Section, Voltage Drop & Breaker Calculator](https://ktulhuua.github.io/techcraft-engineering-tools/cable-sizing/)**
+   - Metric (`mm² / m`) and Imperial (`AWG / ft`) unit switcher, DC 12/24/48V battery leads, PV strings, AC 120/230/400V, simultaneous thermal ampacity & voltage drop verification, breaker/fuse sizing, `ⓘ` field guides.
+3. **[Solar PV & Dual-Zone Day/Night Tariff ROI Calculator](https://ktulhuua.github.io/techcraft-engineering-tools/solar-roi/)**
+   - 12-month seasonal yield vs consumption chart, night-tariff water heater/heat-pump shift savings, 10-year cumulative cashflow curve, payback period, `ⓘ` field guides.
+4. **[3D Printing Cost & Client Quote Calculator](https://ktulhuua.github.io/techcraft-engineering-tools/calculator/)**
+   - Material purge waste, electricity, machine depreciation, failure buffer, labor, batch discounts, USD/EUR/UAH + Python CLI (`calculator/calc_3d_print.py`).
 
-```bash
-python3 calculator/calc_3d_print.py --grams 85 --hours 4.5 --qty 10 --spool 25 --margin 40 --currency USD
-```
+## Engineering Kits & CLI Tools
+- **`bom-generator/`** — Electronics & Mechanical BOM Cost Estimator (KiCad/EasyEDA/CSV consolidation, 1/10/100-unit pricing, supply-risk flags).
+- **`tech-doc-templates/`** — Hardware/Software Technical Specification, Commissioning QA Checklist, and Bilingual (EN/UA) Client Operations Manual.
 
-### 2. Electronics & Mechanical BOM Cost Estimator (`bom-generator/`)
-- Consolidates KiCad, EasyEDA, and CAD CSV part lists (`bom-generator/bom_generator.py`)
-- Groups duplicate MPNs and designators, computes 1 / 10 / 100-unit landed build curves (parts + PCB + assembly + attrition), and flags high-lead-time or single-source components
+## Feedback & Suggestions
+Every calculator includes a 1-5 star rating and feedback form at the bottom, or open an issue directly under [Issues](https://github.com/Ktulhuua/techcraft-engineering-tools/issues).
 
-```bash
-python3 bom-generator/bom_generator.py bom-generator/sample_bom.csv -o consolidated_bom.csv
-```
-
-### 3. Hardware & Software Technical Documentation Kit (`tech-doc-templates/`)
-- `01_ENGINEERING_SPEC_TEMPLATE.md` - Structured requirements, interfaces, and bench acceptance criteria
-- `02_COMMISSIONING_AND_QA_CHECKLIST.md` - Pre-shipment inspection, burn-in, and handover sign-off
-- `03_CLIENT_OPERATIONS_MANUAL_UA_EN.md` - Bilingual (EN/UA) quick-start and preventive maintenance schedule
-
-## Custom Engineering & Commercial Licensing
-Need a customized calculator with your print farm rates, a full PCB BOM sourcing audit, or tailored Python/Telegram telemetry automation?
+## Custom Engineering & Support
 - Direct fixed-price support & settlement: https://send.monobank.ua/jar/3c7BCcbRrv
-- License: MIT (see `LICENSE`)
+- License: MIT
