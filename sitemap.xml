@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://ktulhuua.github.io/techcraft-engineering-tools/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://ktulhuua.github.io/techcraft-engineering-tools/energy-designer/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://ktulhuua.github.io/techcraft-engineering-tools/cable-sizing/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://ktulhuua.github.io/techcraft-engineering-tools/solar-roi/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://ktulhuua.github.io/techcraft-engineering-tools/calculator/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <priority>0.85</priority>
+  </url>
+</urlset>
