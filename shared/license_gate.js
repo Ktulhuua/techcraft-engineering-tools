@@ -3,7 +3,11 @@
   const scriptEl = document.currentScript;
   const toolSlug = (scriptEl && scriptEl.getAttribute("data-tool")) || "tool";
   const priceUsd = (scriptEl && scriptEl.getAttribute("data-price")) || "$19";
-  const BUY_URL = "https://send.monobank.ua/jar/3c7BCcbRrv";
+  const BUY_PASS = "https://oleksandrva.gumroad.com/l/report-pass";
+  const BUY_RENT = "https://oleksandrva.gumroad.com/l/pro-embed";
+  const BUY_CODE = "https://oleksandrva.gumroad.com/l/single-calc-code";
+  const BUY_SUITE = "https://oleksandrva.gumroad.com/l/engineering-suite";
+  const BUY_UA = "https://send.monobank.ua/jar/3c7BCcbRrv";
   const KEY_STORE = "tc_commercial_license_key";
 
   const isEn = () =>
@@ -11,7 +15,11 @@
     (document.getElementById("langEn") && document.getElementById("langEn").classList.contains("active"));
 
   function isValidKeyFormat(k) {
-    return /^TC-(PRO|B2B)-[A-F0-9]{12}-[A-F0-9]{10}$/.test((k || "").trim().toUpperCase());
+    const clean = (k || "").trim().toUpperCase();
+    return (
+      /^TC-(PRO|B2B)-[A-F0-9]{12}-[A-F0-9]{10}$/.test(clean) ||
+      /^[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}$/.test(clean)
+    );
   }
 
   let activeKey = "";
@@ -59,11 +67,17 @@
     <div class="tc-modal">
       <h3 id="tcMTitle"></h3>
       <p id="tcMDesc"></p>
-      <input id="tcKeyInput" type="text" placeholder="TC-PRO-XXXXXXXXXXXX-XXXXXXXXXX" autocomplete="off">
+      <input id="tcKeyInput" type="text" placeholder="Gumroad License Key or TC-PRO-..." autocomplete="off">
+      <div class="tc-modal-row" style="margin-bottom:8px;">
+        <a class="tc-m-buy" href="${BUY_PASS}" target="_blank" rel="noopener">€2 PDF/CSV</a>
+        <a class="tc-m-buy" href="${BUY_RENT}" target="_blank" rel="noopener">€10/mo Rent</a>
+        <a class="tc-m-buy" href="${BUY_CODE}" target="_blank" rel="noopener">€20 Site Code</a>
+        <a class="tc-m-buy" href="${BUY_SUITE}" target="_blank" rel="noopener">€49 Suite</a>
+      </div>
       <div class="tc-modal-row">
         <button id="tcActBtn" type="button" class="tc-m-act"></button>
-        <a id="tcBuyLink" class="tc-m-buy" href="${BUY_URL}" target="_blank" rel="noopener"></a>
-        <button id="tcClsBtn" type="button" class="tc-m-cls">✕</button>
+        <a id="tcUaLink" class="tc-m-cls" href="${BUY_UA}" target="_blank" rel="noopener">Monobank (UA)</a>
+        <button id="tcClsBtn" type="button" class="tc-m-cls" style="flex:0 0 42px;">✕</button>
       </div>
       <div id="tcMErr" class="tc-m-err"></div>
     </div>
@@ -76,10 +90,9 @@
       ? "Unlock Full Export & Commercial License"
       : "Розблокувати повний звіт та ліцензію";
     modalBg.querySelector("#tcMDesc").innerHTML = en
-      ? "<strong>€1</strong> — 1× PDF/CSV full report &amp; BOM export<br><strong>€10/mo</strong> — Unlimited Pro + Domain-Locked website embed<br><strong>€20</strong> — Lifetime source code for 1 calculator on your site<br><strong>€49</strong> — Complete Suite (all 4 calculators + BOM + Tech Docs)"
-      : "<strong>€1</strong> — 1 разове скачування PDF/CSV + повний BOM<br><strong>€10/міс</strong> — Оренда на місяць (усі 4 інструменти + віджет на сайт)<br><strong>€20</strong> — Код 1 калькулятора на ваш сайт назавжди<br><strong>€49</strong> — Повний пакет назавжди (4 калькулятори + BOM + Техдок)";
+      ? "<strong>€2</strong> — 1× PDF/CSV full report &amp; BOM export<br><strong>€10/mo</strong> — Unlimited Pro + Domain-Locked website embed<br><strong>€20</strong> — Lifetime source code for 1 calculator on your site<br><strong>€49</strong> — Complete Suite (all 4 calculators + BOM + Tech Docs)"
+      : "<strong>€2</strong> — 1 разове скачування PDF/CSV + повний BOM<br><strong>€10/міс</strong> — Оренда на місяць (усі 4 інструменти + віджет на сайт)<br><strong>€20</strong> — Код 1 калькулятора на ваш сайт назавжди<br><strong>€49</strong> — Повний пакет назавжди (4 калькулятори + BOM + Техдок)";
     modalBg.querySelector("#tcActBtn").textContent = en ? "Activate Key" : "Активувати ключ";
-    modalBg.querySelector("#tcBuyLink").textContent = en ? "Pay (€1 / €10 / €20)" : "Оплатити (€1 / €10 / €20)";
     modalBg.querySelector("#tcMErr").style.display = "none";
     modalBg.classList.add("open");
   }
@@ -91,7 +104,7 @@
     if (isPro) {
       bar.innerHTML = `<span>${en ? `PRO LICENSE ACTIVE (${activeKey.slice(0, 14)}...) — Full BOM, CSV & PDF unlocked.` : `PRO-ЛІЦЕНЗІЯ АКТИВНА (${activeKey.slice(0, 14)}...) — Повний BOM, CSV та PDF відкриті.`}</span>`;
     } else {
-      bar.innerHTML = `<span>${en ? "DEMO MODE — Full BOM & PDF/CSV export: €1 single pass · €10/mo rent · €20 lifetime site code." : "ДЕМО-РЕЖИМ — Повний BOM і PDF/CSV: €1 разово · €10/міс оренда · €20 код на сайт назавжди."}</span><button type="button" class="tc-demo-btn" id="tcOpenPay">${en ? "Unlock / Enter Key" : "Оплатити / Ввести ключ"}</button>`;
+      bar.innerHTML = `<span>${en ? "DEMO MODE — Full BOM & PDF/CSV export: €2 single pass · €10/mo rent · €20 lifetime site code." : "ДЕМО-РЕЖИМ — Повний BOM і PDF/CSV: €2 разово · €10/міс оренда · €20 код на сайт назавжди."}</span><button type="button" class="tc-demo-btn" id="tcOpenPay">${en ? "Buy / Enter License Key" : "Купити / Ввести ключ"}</button>`;
       const b = bar.querySelector("#tcOpenPay");
       if (b) b.onclick = openModal;
     }
@@ -141,8 +154,8 @@
     if (!isValidKeyFormat(val)) {
       err.style.display = "block";
       err.textContent = isEn()
-        ? "Invalid license key format. Expected TC-PRO-... or TC-B2B-..."
-        : "Невірний формат ключа. Очікується TC-PRO-... або TC-B2B-...";
+        ? "Invalid license key format. Paste your Gumroad key (XXXXXXXX-XXXXXXXX-...) or TC-PRO-..."
+        : "Невірний формат ключа. Вставте ключ Gumroad (XXXXXXXX-XXXXXXXX-...) або TC-PRO-...";
       return;
     }
     activeKey = val;
