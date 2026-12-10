@@ -3,10 +3,10 @@
   const scriptEl = document.currentScript;
   const toolSlug = (scriptEl && scriptEl.getAttribute("data-tool")) || "tool";
   const priceUsd = (scriptEl && scriptEl.getAttribute("data-price")) || "$19";
-  const BUY_PASS = "https://oleksandrva.gumroad.com/l/report-pass";
-  const BUY_RENT = "https://oleksandrva.gumroad.com/l/pro-embed";
-  const BUY_CODE = "https://oleksandrva.gumroad.com/l/single-calc-code";
-  const BUY_SUITE = "https://oleksandrva.gumroad.com/l/engineering-suite";
+  const BUY_PASS = "https://www.creem.io/product/prod_5hZKNxAQlssVX1gcRQI10C";
+  const BUY_RENT = "https://www.creem.io/product/prod_5MIDfR5aJpAwrBBkZ2pt0v";
+  const BUY_CODE = "https://www.creem.io/product/prod_6U5t0EVPE38IiQ4kR2UAIN";
+  const BUY_SUITE = "https://www.creem.io/product/prod_6PRIn56qelsRHTkJjil1lt";
   const BUY_UA = "https://send.monobank.ua/jar/3c7BCcbRrv";
   const KEY_STORE = "tc_commercial_license_key";
 
@@ -18,7 +18,7 @@
     const clean = (k || "").trim().toUpperCase();
     return (
       /^TC-(PRO|B2B)-[A-F0-9]{12}-[A-F0-9]{10}$/.test(clean) ||
-      /^[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}$/.test(clean)
+      /^[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){3,4}$/.test(clean)
     );
   }
 
@@ -67,7 +67,7 @@
     <div class="tc-modal">
       <h3 id="tcMTitle"></h3>
       <p id="tcMDesc"></p>
-      <input id="tcKeyInput" type="text" placeholder="Gumroad License Key or TC-PRO-..." autocomplete="off">
+      <input id="tcKeyInput" type="text" placeholder="License Key (Creem or TC-PRO-...)" autocomplete="off">
       <div class="tc-modal-row" style="margin-bottom:8px;">
         <a class="tc-m-buy" href="${BUY_PASS}" target="_blank" rel="noopener">€2 PDF/CSV</a>
         <a class="tc-m-buy" href="${BUY_RENT}" target="_blank" rel="noopener">€10/mo Rent</a>
@@ -154,8 +154,8 @@
     if (!isValidKeyFormat(val)) {
       err.style.display = "block";
       err.textContent = isEn()
-        ? "Invalid license key format. Paste your Gumroad key (XXXXXXXX-XXXXXXXX-...) or TC-PRO-..."
-        : "Невірний формат ключа. Вставте ключ Gumroad (XXXXXXXX-XXXXXXXX-...) або TC-PRO-...";
+        ? "Invalid license key format. Paste your Creem license key or TC-PRO-..."
+        : "Невірний формат ключа. Вставте ліцензійний ключ із Creem або TC-PRO-...";
       return;
     }
     activeKey = val;
