@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ktulhuua.github.io/techcraft-engineering-tools/sitemap.xml
+Sitemap: https://techcraft.pp.ua/sitemap.xml
