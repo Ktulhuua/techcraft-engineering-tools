@@ -24,6 +24,10 @@ https://ktulhuua.github.io/techcraft-engineering-tools/
 ## Feedback & Suggestions
 Every calculator includes a 1-5 star rating and feedback form at the bottom, or open an issue directly under [Issues](https://github.com/Ktulhuua/techcraft-engineering-tools/issues).
 
-## Custom Engineering & Support
-- Direct fixed-price support & settlement: https://send.monobank.ua/jar/3c7BCcbRrv
+## Commercial Pricing (EUR · Visa / Mastercard / Apple Pay via Creem)
+- **€2 — Single PDF/CSV Report Pass:** https://www.creem.io/product/prod_5hZKNxAQlssVX1gcRQI10C
+- **€10/mo — Monthly Pro & Website Embed License (Domain-Locked):** https://www.creem.io/product/prod_5MIDfR5aJpAwrBBkZ2pt0v
+- **€20 — Lifetime Single Calculator Website Code:** https://www.creem.io/product/prod_6U5t0EVPE38IiQ4kR2UAIN
+- **€49 — Complete Engineering Suite Forever (All 4 Calculators + BOM + Docs):** https://www.creem.io/product/prod_6PRIn56qelsRHTkJjil1lt
+- **Ukraine Direct (Monobank):** https://send.monobank.ua/jar/3c7BCcbRrv
 - License: MIT
