@@ -18,7 +18,7 @@
     const clean = (k || "").trim().toUpperCase();
     return (
       /^TC-(PRO|B2B)-[A-F0-9]{12}-[A-F0-9]{10}$/.test(clean) ||
-      /^[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){3,4}$/.test(clean)
+      /^[A-Z0-9]{4,12}(-[A-Z0-9]{4,12}){2,5}$/.test(clean)
     );
   }
 
